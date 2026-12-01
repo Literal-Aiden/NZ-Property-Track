@@ -59,7 +59,7 @@ textarea{display:block;resize:vertical;min-height:96px;line-height:1.4}
 .opt span{font-size:13px;color:var(--mute)}
 .opt.on,.opt:hover{background:var(--acc2)}
 .attr{margin:0;padding:6px 12px;font-size:11px;color:var(--mute)}
-.grp{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:4px 4px 8px}
+.grp{font-size:14px;font-weight:600;color:var(--mute);margin:4px 4px 8px}
 .lines{margin-top:14px}
 .lines div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .lines span{color:var(--mute)}
@@ -143,7 +143,7 @@ label.rcadd{width:72px;height:72px;margin:0;display:flex;align-items:center;just
 .secnav button .ic{width:17px;height:17px}
 .prop .pico{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--acc2);color:var(--acc)}
 .prop>div{flex:1;min-width:0}
-.fsec{display:flex;align-items:center;gap:8px;margin:22px 0 2px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;font-weight:700;color:var(--ink)}
+.fsec{display:flex;align-items:center;gap:8px;margin:24px 0 4px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink)}
 .fsec .ic{color:var(--acc)}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
 i.opt{font-style:normal;font-size:11px;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 6px;margin-left:2px;white-space:nowrap}
@@ -172,7 +172,7 @@ i.opt{font-style:normal;font-size:11px;color:var(--mute);background:var(--bg);bo
 .toast[hidden]{display:none}
 .toast{touch-action:none;cursor:grab}
 .toast span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.toast button{flex:none;border:0;background:none;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;padding:4px 6px}
+.toast button{flex:none;border:0;background:none;color:var(--acc);font:inherit;font-weight:600;cursor:pointer;padding:4px 6px}
 /* Undo is a soft accent pill, so it reads as a button; on a computer a round × (a line icon) closes the message. */
 .toast #toastmsg{flex:1}.toast.desk{cursor:default}
 .toast #undo{background:var(--acc2);border:1px solid color-mix(in srgb,var(--acc) 28%,transparent);border-radius:999px;padding:6px 14px}

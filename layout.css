@@ -35,12 +35,12 @@ body.typing .toast{bottom:16px}
 /* Home */
 .hero{margin-top:14px;border:0;color:#fff;background:linear-gradient(135deg,var(--hero1),var(--hero2))}
 .hero .lab{font-size:13px;opacity:.85}
-.hero .big{font-size:36px;font-weight:750;letter-spacing:-.02em;line-height:1.1;margin:2px 0 12px}
+.hero .big{font-size:36px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:2px 0 12px}
 .hero .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25)}
 .hero .row3 b{display:block;font-size:15px}
 .hero .row3 span{font-size:12px;opacity:.8}
 .chipline{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;background:rgba(255,255,255,.14);padding:8px 10px;border-radius:10px}
-.herobtn{border:0;background:#fff;color:var(--hero2);font:inherit;font-weight:700;padding:10px 16px;border-radius:12px;cursor:pointer}
+.herobtn{border:0;background:#fff;color:var(--hero2);font:inherit;font-weight:600;padding:10px 16px;border-radius:12px;cursor:pointer}
 .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .qa button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--acc2);color:var(--acc);flex:none}
@@ -71,9 +71,9 @@ button.r{cursor:pointer}
 .ph{position:relative;width:72px;height:72px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;overflow:hidden}
 .ph .ic{width:28px;height:28px}
 .ph img,.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.c-proj{background:linear-gradient(135deg,#d9774f,#9c3a24)}
-.c-rent{background:linear-gradient(135deg,#5e8f74,#2f5a45)}
-.c-pot{background:linear-gradient(135deg,#7d8aa8,#46506b)}
+.c-proj{background:#b9583a}
+.c-rent{background:#467560}
+.c-pot{background:#616d8a}
 .ph.ty-project,.ph.ty-rental,.ph.ty-potential{background:color-mix(in srgb,var(--ty) 13%,var(--card))}
 /* The house drawings (scene() in views.js): g ground, w walls, t tinted fill, d solid fill, l lines, k marks on a solid fill. */
 .scn{width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -91,7 +91,7 @@ button.r{cursor:pointer}
 :root[data-theme="dark"] .scn .t{fill:#f2c14e}
 .prop .info{flex:1;min-width:0;display:flex;flex-direction:column}
 .prop .info b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tag{align-self:flex-start;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;margin-top:4px}
+.tag{align-self:flex-start;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;margin-top:4px}
 /* Property types (Properties list and table): each has its own colour (--ty-*, styles.css) for a stripe down the
    left of its card or row, its tag, its group heading and the type badge on a cover photo. Potential buys, not
    owned yet, get a dashed outline. */
@@ -103,7 +103,7 @@ button.r{cursor:pointer}
 .card.prop.ty-potential{border:1.5px dashed var(--ty);background:color-mix(in srgb,var(--card) 55%,transparent)}
 .tybadge{position:absolute;left:4px;bottom:4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ty);color:#fff;border:2px solid var(--card)}
 .ph .tybadge .ic{width:13px;height:13px}
-.pgrp{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-size:14px;font-weight:700;color:var(--ty)}
+.pgrp{display:flex;align-items:center;gap:8px;margin:20px 2px 8px;font-size:14px;font-weight:600;color:var(--ty)}
 .pgrp:first-child{margin-top:4px}
 .pgrp .ic{width:18px;height:18px}
 .pgrp span{font-weight:600;font-size:12px;padding:0 8px;border-radius:99px;background:color-mix(in srgb,var(--ty) 14%,transparent)}
@@ -132,7 +132,7 @@ button.r{cursor:pointer}
 .ctext h1{margin:0;font-size:24px;line-height:1.2;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.3)}
 .ctext p{margin:2px 0 0;font-size:14px;opacity:.92}
 .herocard{position:relative;z-index:2;margin-top:-20px}
-.big2{font-size:32px;font-weight:750;letter-spacing:-.02em;line-height:1.15;margin:4px 0 2px}
+.big2{font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:4px 0 2px}
 .herocard .bar{margin:10px 0 6px}
 /* Section tabs stick just below the iPhone's status bar (safe area); once they're stuck, #p1.secstuck fills the strip above
    them (main.js), so content doesn't scroll behind the clock. Elsewhere the safe area is 0, so nothing changes. */
@@ -164,7 +164,7 @@ button.r{cursor:pointer}
 .pnt b{font-size:14px;line-height:1.2}
 .pq{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;cursor:pointer}
 .pq>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
-.pgh{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-size:13px;font-weight:700;color:var(--mute)}
+.pgh{display:flex;align-items:center;gap:8px;margin:20px 2px 8px;font-size:13px;font-weight:600;color:var(--mute)}
 .pgh::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--ty)}
 .ftitle+.pgh{margin-top:4px}.ftitle+.pgh::before{display:none}
 .pq{padding:10px 12px;margin-bottom:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
@@ -293,7 +293,7 @@ label.badl{color:var(--warn);font-weight:600}
 input.bad,select.bad{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 .formerr.on{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--warn) 14%,transparent);border:1px solid var(--warn);color:var(--ink);font-size:14px;font-weight:600}
-.formerr.on::before{content:"!";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--warn);color:var(--bg);font-size:13px;font-weight:800}
+.formerr.on::before{content:"!";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--warn);color:var(--bg);font-size:13px;font-weight:600}
 @media (prefers-reduced-motion:reduce){input.bad,select.bad{animation:none}}
 /* Tax year summary print (tax.js): only the summary is printed, in plain black on white. */
 #printout{display:none}
@@ -301,7 +301,7 @@ input.bad,select.bad{animation:shake .35s}
   body.printing>*:not(#printout){display:none!important}
   body.printing #printout{display:block;color:#000;background:#fff;font-size:12pt}
   #printout h1{font-size:18pt;margin:0 0 4pt}
-  #printout .grp{font-weight:700;margin:12pt 0 2pt}
+  #printout .grp{font-weight:600;margin:12pt 0 2pt}
   #printout .list .r{display:flex;justify-content:space-between;border-top:1px solid #ccc;padding:3pt 0}
   #printout .sub,#printout .list .r span{color:#333}
   #printout .pos,#printout .neg{color:#000}
@@ -331,7 +331,7 @@ body.typing .screen .fbar{bottom:calc(-100px - var(--sab))}
 #pics .filebtn .ic{width:18px;height:18px;vertical-align:-3px;margin-right:4px}
 /* A small "?" next to a heading that opens the official guidance (e.g. Healthy Homes on tenancy.govt.nz). */
 .hdq{display:inline-flex;align-items:center;gap:8px}
-.qmark{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);font-size:13px;font-weight:700;text-decoration:none;flex:none}
+.qmark{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);font-size:13px;font-weight:600;text-decoration:none;flex:none}
 /* Receipt "Camera" tile (rcCam in receipts.js): icon above the word, like the other add tile. */
 label.rcadd{flex-direction:column;gap:2px}
 label.rcadd .ic{width:20px;height:20px}
@@ -364,13 +364,13 @@ button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:
   .nav{top:0;right:auto;width:220px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;gap:2px;
     padding:calc(20px + env(safe-area-inset-top,0px)) 12px 16px;border-top:0;border-right:1px solid var(--line)}
   /* The app icon and name at the top, which go back to Home. */
-  .nav .brand{order:-2;display:flex;align-items:center;gap:10px;padding:2px 10px 18px;font-size:17px;font-weight:750;color:var(--ink);letter-spacing:-.01em;text-decoration:none}
+  .nav .brand{order:-2;display:flex;align-items:center;gap:10px;padding:2px 10px 18px;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-.01em;text-decoration:none}
   .nav .brand img{width:30px;height:30px;border-radius:8px;flex:none}
   .nav .brand:hover{color:var(--acc)}
   .nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px;border-radius:10px;font-size:15px}
   .nav button:hover{background:var(--acc2);color:var(--acc)}
   .nav button.on{background:var(--acc2)}
-  .nav #plusbtn{order:-1;margin-bottom:14px;justify-content:center;background:var(--acc);color:var(--onacc);font-weight:700}
+  .nav #plusbtn{order:-1;margin-bottom:14px;justify-content:center;background:var(--acc);color:var(--onacc);font-weight:600}
   .nav #plusbtn::after{content:"Add"}
   .nav #plusbtn:hover{background:var(--acc);filter:brightness(1.08);color:var(--onacc)}
   .nav .plus{margin:0;width:auto;height:auto;background:none;box-shadow:none}
@@ -502,7 +502,7 @@ button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:
 .accs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .accs button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:11px;cursor:pointer;min-width:0}
 .accs i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-.accs button.on{border-color:var(--acc);background:var(--acc2);font-weight:700}
+.accs button.on{border-color:var(--acc);background:var(--acc2);font-weight:600}
 .accs button.on i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
 /* The names don't fit under five swatches on a phone ("Pōhutukawa" overflowed on iPhone), so there the chosen colour's
    name is beside the Colour heading instead; computers show the names under the swatches too. */

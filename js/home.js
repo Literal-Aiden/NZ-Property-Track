@@ -1,11 +1,10 @@
 // Home (the landing page): portfolio headline, quick actions, what needs attention and recent activity.
 // Also the + menu, which adds a property or jumps straight to the form for rent, a reno cost or a milestone.
-function hello(){var h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
 function short(n){var a=Math.abs(n),s=n<0?'−$':'$';return a>=1e6?s+(a/1e6).toFixed(2).replace(/\.?0+$/,'')+'m':a>=1e4?s+Math.round(a/1e3)+'k':$$(n)}
 var ATT_IC={loan:'percent',costs:'dollar',tl:'clock',ten:'users'};
 
 function drawHome(){
-  var own=props.filter(function(p){return p.type!=='potential'}),h='<p class="sub">'+hello()+'</p><h1 class="ptitle">Your portfolio</h1>';
+  var own=props.filter(function(p){return p.type!=='potential'}),h='<h1 class="ptitle">Your portfolio</h1>';
   if(isSample)h+='<div class="note">You’re looking at sample properties. <a href="#" id="fresh">Start fresh</a> when you’re ready to add your own.</div>';
   // Signed in and offline: say changes are safe and will sync later (redrawn when the connection drops or returns).
   if(auth&&!navigator.onLine)h+='<div class="note offnote">'+ic('cloud')+'<span>You’re offline. Changes are saved on this '+dev()+' and will sync when you’re back online.</span></div>';
