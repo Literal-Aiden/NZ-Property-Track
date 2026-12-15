@@ -13,6 +13,8 @@ body{overflow:hidden}
 html{background:var(--card)}
 .nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:inherit}
 html.iosgap .nav{background:var(--bg)}
+/* TEMPORARY Screen check (settings.js): a red line round the app's window, to see where it ends on iPhone. */
+html.scredge::after{content:"";position:fixed;inset:0;border:3px solid red;pointer-events:none;z-index:99999}
 body.typing .nav{display:none}
 .nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--mute);font:inherit;font-size:11px;padding:4px 0;cursor:pointer}
 .nav button .ic{width:22px;height:22px}

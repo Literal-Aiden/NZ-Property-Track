@@ -43,8 +43,42 @@ function setTheme(t){
 }
 function drawSettings(){
   $('setbody').innerHTML='<h1 class="ptitle" style="margin-bottom:14px">Settings</h1>'+syncCard()+backupCard()+taxCard()+themeCard()+installCard()+
-    '<div class="card">'+hd('list','Welcome tour')+'<p class="sub" style="margin-top:4px">A quick look at what the app does and where things are.</p><button class="go ghost" data-x="tour">Show the tour</button></div>'+sugCard();
+    '<div class="card">'+hd('list','Welcome tour')+'<p class="sub" style="margin-top:4px">A quick look at what the app does and where things are.</p><button class="go ghost" data-x="tour">Show the tour</button></div>'+sugCard()+scrCard();
 }
+// TEMPORARY (Dec 2026), to find the empty strip under the tab bar on iPhone: a Screen check card, hidden unless turned on
+// by tapping the Settings title 5 times quickly (again to turn it off; saved in nzpt.scrcheck). It shows the sizes iOS
+// reports and can outline the app's window in red, to see whether the strip is inside the app or below it. Remove it
+// once the strip is sorted.
+var scrTaps=[],scrMsg='';
+function scrOn(){try{return localStorage.getItem('nzpt.scrcheck')==='1'}catch(e){return false}}
+function scrText(){
+  var s=safeInsets(),g=screenGap(),ua=navigator.userAgent,v=/OS (\d+)_(\d+)/.exec(ua),nav=$('nav'),nb=nav?Math.round(nav.getBoundingClientRect().bottom):0,
+    vv=window.visualViewport?Math.round(visualViewport.height):'?',sab=document.documentElement.style.getPropertyValue('--sab')||(s.b+'px');
+  return [(IOS?'iOS '+(v?v[1]+'.'+v[2]:'?'):'Not iPhone')+' · '+(standalone?'home-screen app':'browser')+' · '+(document.documentElement.dataset.theme||'auto')+' theme',
+    'Screen '+screen.width+'×'+screen.height+' · window '+innerWidth+'×'+innerHeight+' · visible height '+vv,
+    'Safe area top '+s.t+', bottom '+s.b+' · drawn under the clock: '+(s.t?'yes':'no'),
+    'Missing height '+g+(g?(s.t?' (at the bottom)':' (at the top, below the clock)'):'')+' · space under tab bar '+sab+' · tab bar ends at '+nb+' of '+innerHeight].join('\n');
+}
+function scrCard(){
+  if(!scrOn()||typeof safeInsets!=='function')return '';
+  var e=document.documentElement.classList.contains('scredge');
+  return '<div class="card" id="scr">'+hd('phone','Screen check')+'<p class="sub" style="margin-top:4px">Temporary, to sort out the strip under the tab bar. Tap Copy and paste it to Claude.</p>'+
+    '<pre id="scrtx" style="white-space:pre-wrap;font-size:12px;line-height:1.5;margin:10px 0 0;color:var(--ink)">'+esc(scrText())+'</pre>'+
+    (e?'<p class="sub" style="margin-top:8px">If the red line runs along the very bottom edge of the screen, the strip is inside the app. If it stops above the strip, iOS isn’t letting the app draw there.</p>':'')+
+    (scrMsg?'<p class="sub" style="margin-top:6px"><b>'+esc(scrMsg)+'</b></p>':'')+
+    '<div class="btns"><button class="go" data-x="scrcp">Copy</button><button class="go ghost" data-x="scredge">'+(e?'Hide red outline':'Outline the window')+'</button></div></div>';
+}
+function scrCopy(){
+  var t=scrText(),done=function(){scrMsg='Copied.';drawSettings()},fail=function(){scrMsg='Couldn’t copy. Take a screenshot instead.';drawSettings()};
+  try{navigator.clipboard.writeText(t).then(done,fail)}catch(e){fail()}
+}
+function scrTitleTap(){
+  var n=Date.now();scrTaps=scrTaps.filter(function(x){return n-x<2500});scrTaps.push(n);if(scrTaps.length<5)return;scrTaps=[];
+  var on=!scrOn();try{if(on)localStorage.setItem('nzpt.scrcheck','1');else localStorage.removeItem('nzpt.scrcheck')}catch(e){}
+  if(!on)document.documentElement.classList.remove('scredge');scrMsg='';drawSettings();
+  if(on){var c=$('scr');if(c)c.scrollIntoView({block:'center'})}
+}
+window.addEventListener('resize',function(){var x=$('scrtx');if(x)x.textContent=scrText()});
 // Suggestions: a note to the app's maker, saved to the suggestions table in Supabase (supabase/schema.sql). Anyone can
 // send one, signed in or not; nobody can read them back through the app (only in the Supabase dashboard). Signed in,
 // the row carries the account's id, so it's known who sent it; signed out, there's an optional name. The device line
@@ -139,7 +173,10 @@ function persist(){if(persistAsked||isSample||!navigator.storage||!navigator.sto
 $('setbody').addEventListener('click',function(e){
   var th=e.target.closest('[data-th]');if(th){setTheme(th.dataset.th);return}
   var ac=e.target.closest('[data-acc]');if(ac){setAccent(ac.dataset.acc);return}
+  if(e.target.closest('.ptitle')){scrTitleTap();return}
   var b=e.target.closest('[data-x]');if(!b)return;
+  if(b.dataset.x==='scrcp')scrCopy();
+  if(b.dataset.x==='scredge'){document.documentElement.classList.toggle('scredge');scrMsg='';drawSettings()}
   if(b.dataset.x==='bkdl')exportBackup();
   if(b.dataset.x==='bksh')shareBackup();
   if(b.dataset.x==='sug')sendSug();
