@@ -333,19 +333,26 @@ document.addEventListener('focusin',function(e){
   var end=function(){try{if(document.activeElement===t){var n=t.value.length;t.setSelectionRange(n,n)}}catch(x){}};
   setTimeout(end,0);setTimeout(end,80);
 });
-// iPhone home-screen app: iOS can give the app a window shorter than the screen (on an iPhone 15 Pro, 793 of 852:
-// the status bar's height is cut off the bottom), yet still report the home indicator's 34px of safe area. The space
-// below the window isn't the app's to draw in (iOS fills it with the manifest's background colour), so the tab bar
-// sat at the window's bottom with that 34px added on top: lots of empty space. When the window already stops above
-// the home indicator, the safe area at the bottom (--sab, used for all bottom spacing) is reduced by the gap, and the
-// bar takes the background colour (html.iosgap), so it runs on into iOS's strip below. Elsewhere nothing changes.
+// iPhone home-screen app: iOS can give the app a window shorter than the screen. Where the missing height is matters:
+// - Drawn under the clock (safe area at the top > 0, the old black-translucent status bar): on an iPhone 15 Pro the
+//   window was 793 of 852, the status bar's height cut off the BOTTOM, yet iOS still reported the home indicator's
+//   34px of safe area. The space below the window isn't the app's to draw in (iOS fills it with the manifest's
+//   background colour), so the bottom safe area (--sab, used for all bottom spacing) is reduced by the gap and the bar
+//   takes the background colour (html.iosgap), so it runs on into iOS's strip below.
+// - Standard status bar (safe area at the top is 0, the app's setting since Nov 2026): the window starts below the
+//   clock, so the missing height is at the TOP and the window still reaches the bottom edge. The bar keeps its full
+//   home-indicator space. (Before Dec 2026 this case was treated like the one above, which took that space away.)
+function safeInsets(){
+  var p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)';
+  document.body.appendChild(p);var cs=getComputedStyle(p),o={t:parseFloat(cs.paddingTop)||0,b:parseFloat(cs.paddingBottom)||0};p.remove();return o;
+}
+function screenGap(){return Math.max(0,(innerWidth<innerHeight?screen.height:screen.width)-innerHeight)}
 function navGap(){
-  var r=document.documentElement,g=0;r.style.removeProperty('--sab');r.classList.remove('iosgap');
-  if(IOS&&standalone){var full=innerWidth<innerHeight?screen.height:screen.width;g=Math.max(0,full-innerHeight)}
-  if(!g)return;
-  var p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)';
-  document.body.appendChild(p);var sb=parseFloat(getComputedStyle(p).paddingBottom)||0;p.remove();
-  r.style.setProperty('--sab',Math.max(0,sb-g)+'px');r.classList.add('iosgap');
+  var r=document.documentElement;r.style.removeProperty('--sab');r.classList.remove('iosgap');
+  if(!(IOS&&standalone))return;
+  var g=screenGap();if(!g)return;
+  var s=safeInsets();if(!s.t)return;
+  r.style.setProperty('--sab',Math.max(0,s.b-g)+'px');r.classList.add('iosgap');
 }
 navGap();
 window.addEventListener('resize',navGap);window.addEventListener('orientationchange',function(){setTimeout(navGap,300)});
