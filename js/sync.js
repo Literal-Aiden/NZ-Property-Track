@@ -110,12 +110,16 @@ function canon(o){
 }
 function hash(o){var s=canon(o),h=5381;for(var i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return (h>>>0).toString(36)+s.length.toString(36)}
 function pidx(id){for(var i=0;i<props.length;i++)if(props[i].id===id)return i;return -1}
-// What's changed here since the last sync: rows to send.
+// The portfolio this device syncs: the signed-in person's own, or the shared one they've joined (team.js). Rows and
+// files are stored under its owner's id.
+function space(){return sync.space||auth.uid}
+// What's changed here since the last sync: rows to send. Nothing while switching portfolios (sync.replace), since
+// what's on screen still belongs to the one being left.
 function outgoing(){
-  if(isSample)return [];
-  var rows=[],now={};
-  props.forEach(function(p){if(!p.id)p.id=uid();var h=hash(p);now[p.id]=1;if(sync.sent[p.id]!==h)rows.push({user_id:auth.uid,id:p.id,data:p,deleted:false,h:h})});
-  for(var id in sync.sent)if(!now[id])rows.push({user_id:auth.uid,id:id,data:{},deleted:true});
+  if(isSample||sync.replace)return [];
+  var rows=[],now={},sp=space();
+  props.forEach(function(p){if(!p.id)p.id=uid();var h=hash(p);now[p.id]=1;if(sync.sent[p.id]!==h)rows.push({user_id:sp,id:p.id,data:p,deleted:false,h:h})});
+  for(var id in sync.sent)if(!now[id])rows.push({user_id:sp,id:id,data:{},deleted:true});
   return rows;
 }
 // Called on every save: sync shortly after the last change, if there's anything to send.
@@ -131,25 +135,31 @@ function syncNow(){
   if(syncBusy){syncAgain=true;return}
   if(!navigator.onLine){syncSt='offline';drawSync();return}
   syncBusy=true;syncSt='busy';drawSync();
-  fresh().then(pull).then(push).then(files).then(function(){sync.last=new Date().toISOString();jset(SKEY,sync);syncSt='ok';syncMsg=''},function(e){
+  fresh().then(teamCheck).then(pull).then(push).then(files).then(function(){sync.last=new Date().toISOString();jset(SKEY,sync);syncSt='ok';syncMsg=''},function(e){
     syncSt=e.status===0?'offline':'err';
     syncMsg=e.status===401||!auth?'':e.msg||'';
   }).then(function(){syncBusy=false;drawSync();if(syncAgain){syncAgain=false;clearTimeout(syncT);syncT=setTimeout(syncNow,5000)}});
 }
 // Changes from other devices. Examples on screen are replaced by the account's properties. While something's being
 // edited the changes wait, and the cursor stays put, so they come again next time.
+// Switching portfolios (joining, leaving or being removed from a shared one; sync.replace) swaps everything on this
+// device for the new portfolio's properties, even if it has none. Only the chosen portfolio's rows are asked for.
 var pullHeld=false;
 function pull(){
-  var all=isSample;pullHeld=false;
-  return sbFetch('/rest/v1/props?select=id,data,deleted,updated&order=updated'+(sync.at&&!all?'&updated=gt.'+encodeURIComponent(sync.at):'')).then(function(rows){
-    if(!rows||!rows.length)return;
+  var rep=!!sync.replace,all=isSample||rep;pullHeld=false;
+  return sbFetch('/rest/v1/props?select=id,data,deleted,updated,by_email&user_id=eq.'+space()+'&order=updated'+(sync.at&&!all?'&updated=gt.'+encodeURIComponent(sync.at):'')).then(function(rows){
+    rows=rows||[];
+    if(!rows.length&&!rep)return;
     if(busy()){syncAgain=pullHeld=true;return}
     var live=rows.filter(function(r){return !r.deleted});
-    if(all){if(!live.length)return;props=[];isSample=false;sync.sent={}}
+    if(rep){props=[];isSample=false;sync.sent={};delete sync.replace}
+    else if(all){if(!live.length)return;props=[];isSample=false;sync.sent={}}
     var curId=props[cur]&&props[cur].id,ch=all;
+    sync.by=sync.by||{};
     rows.forEach(function(r){
       var i=pidx(r.id),local=i>=0?props[i]:null,lh=local?hash(local):null;
       sync.at=r.updated;
+      if(r.by_email)sync.by[r.id]={e:r.by_email,t:r.updated};
       if(local&&lh!==sync.sent[r.id])return; // changed here too: this device's version is sent next and wins
       if(r.deleted){if(local){props.splice(i,1);ch=true}delete sync.sent[r.id];return}
       r.data.id=r.id;var rh=hash(r.data);
@@ -167,7 +177,8 @@ function pull(){
 function push(){
   var rows=outgoing();if(!rows.length)return;
   return sbFetch('/rest/v1/props?on_conflict=user_id,id',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:rows.map(function(r){return {user_id:r.user_id,id:r.id,data:r.data,deleted:r.deleted}})}).then(function(){
-    rows.forEach(function(r){if(r.deleted)delete sync.sent[r.id];else sync.sent[r.id]=r.h});jset(SKEY,sync);
+    var t=new Date().toISOString();sync.by=sync.by||{};
+    rows.forEach(function(r){if(r.deleted){delete sync.sent[r.id];delete sync.by[r.id]}else{sync.sent[r.id]=r.h;sync.by[r.id]={e:auth.email,t:t}}});jset(SKEY,sync);
   });
 }
 // Receipt and photo files (receipts.js keeps them in IndexedDB; properties hold only {id, name, type}). Stored in the
@@ -183,7 +194,8 @@ function sbFile(path,o){
 }
 function files(){
   if(isSample)return;
-  var dir=auth.uid+'/',want={};
+  if(sync.replace)return;
+  var dir=space()+'/',want={};
   props.forEach(function(p){rcIds(p).forEach(function(id){want[id]=1})});
   sync.files=sync.files||{};sync.skip=sync.skip||{};
   return (sync.listed?Promise.resolve():listFiles().then(function(n){n.forEach(function(id){sync.files[id]=1});sync.listed=true}))
@@ -203,7 +215,7 @@ function files(){
 }
 function listFiles(){
   var out=[];
-  function page(off){return sbFetch('/storage/v1/object/list/files',{m:'POST',b:{prefix:auth.uid,limit:1000,offset:off}}).then(function(fs){
+  function page(off){return sbFetch('/storage/v1/object/list/files',{m:'POST',b:{prefix:space(),limit:1000,offset:off}}).then(function(fs){
     (fs||[]).forEach(function(f){if(f.id)out.push(f.name)});
     return fs&&fs.length===1000?page(off+1000):out;
   })}
@@ -212,7 +224,7 @@ function listFiles(){
 function upload(id){
   return rcTx('readonly',function(s){return s.get(id)}).then(function(r){
     if(!r)return;
-    return sbFile('files/'+auth.uid+'/'+encodeURIComponent(id),{m:'POST',h:{'Content-Type':r.type||r.blob.type||'application/octet-stream','x-upsert':'true'},b:r.blob}).then(function(res){
+    return sbFile('files/'+space()+'/'+encodeURIComponent(id),{m:'POST',h:{'Content-Type':r.type||r.blob.type||'application/octet-stream','x-upsert':'true'},b:r.blob}).then(function(res){
       if(res.ok){sync.files[id]=1;return}
       return res.text().then(function(t){if(/mime|too large|size|413|415/i.test(t)){sync.skip[id]=1;return}throw {status:res.status,msg:'A file couldn’t be uploaded ('+res.status+')'}});
     });
@@ -231,7 +243,7 @@ function rcRef(id){
 // A file that isn't on this device: download it, keep it, and return a URL to show it ('' if it can't be had).
 function rcFetch(id){
   if(!auth||isSample)return Promise.resolve('');
-  if(!rcGetting[id])rcGetting[id]=fresh().then(function(){return sbFile('authenticated/files/'+auth.uid+'/'+encodeURIComponent(id))}).then(function(res){
+  if(!rcGetting[id])rcGetting[id]=fresh().then(function(){return sbFile('authenticated/files/'+space()+'/'+encodeURIComponent(id))}).then(function(res){
     if(!res.ok)return '';
     return res.blob().then(function(b){
       var m=rcRef(id)||{name:'File',type:b.type};

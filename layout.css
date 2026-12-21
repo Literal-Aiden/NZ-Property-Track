@@ -538,3 +538,17 @@ button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:
 .sysent{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--good) 12%,var(--card))}
 .sysent svg{flex:none;width:20px;height:20px;color:var(--good);margin-top:1px}
 .sysent p{margin:0;font-size:14px}
+/* Sharing (team.js): who is in the shared portfolio, an invite waiting, and adding someone. */
+.tmlist{margin-top:12px;border-top:1px solid var(--line)}
+.tmrow{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tmrow .ic{width:16px;height:16px;flex:none;color:var(--mute)}
+.tmrow>span:first-of-type{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmrow .sub{margin:0}
+.tmrow .edit{margin:0}
+.tmadd{display:flex;gap:8px;margin-top:4px}
+.tmadd input{flex:1;min-width:0}
+.tmadd .go{flex:none;width:auto;margin:0;padding:0 20px}
+.tminv{margin-top:12px;padding:12px;border-radius:12px;background:var(--acc2)}
+.tminv p{margin:0 0 4px;font-size:14px}
+.tminv .btns{margin-top:8px}
+.byl{margin-top:4px;font-size:12px}
