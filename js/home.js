@@ -8,6 +8,7 @@ function drawHome(){
   if(isSample)h+='<div class="note">You’re looking at sample properties. <a href="#" id="fresh">Start fresh</a> when you’re ready to add your own.</div>';
   // Signed in and offline: say changes are safe and will sync later (redrawn when the connection drops or returns).
   if(auth&&!navigator.onLine)h+='<div class="note offnote">'+ic('cloud')+'<span>You’re offline. Changes are saved on this '+dev()+' and will sync when you’re back online.</span></div>';
+  if(auth)h+=invNoteHtml();
   // On a wide screen these blocks sit in a dashboard grid (layout.css), with two extra cards; on a phone they stack as before.
   h+='<div class="dash"><div class="dhero">';
   if(own.length){
