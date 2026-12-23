@@ -9,6 +9,13 @@ function taxYearStart(){var d=new Date(),y=d.getMonth()>=3?d.getFullYear():d.get
 // x.amt the total). Weekly entries only count the weeks dated within a period, so totals to date and tax years stay right.
 function weekDates(x){var a=[];for(var k=0;k<(x.n||1);k++)a.push(k?addDays(x.date,7*k):x.date);return a}
 function mIn(x,a,b){if(!x.n)return x.date>=a&&(!b||x.date<=b)?x.amt:0;return weekDates(x).filter(function(d){return d>=a&&(!b||d<=b)}).length*x.wk}
+// The weekly rent on a date, from its history (p.rents), and the rent expected over a period at those rents.
+function rentOn(p,d){var h=(p.rents||[]).slice().sort(function(a,b){return a.d<b.d?-1:1}),v=h.length?h[0].v:p.rent;h.forEach(function(r){if(r.d<=d)v=r.v});return v||0}
+function rentExp(p,a,b){
+  var ds=[a].concat((p.rents||[]).map(function(r){return r.d}).filter(function(d){return d>a&&d<b}).sort(),[b]),t=0;
+  for(var i=0;i<ds.length-1;i++)t+=rentOn(p,ds[i])*Math.max(0,dd(ds[i],ds[i+1]))/7;
+  return t;
+}
 function moneyCard(p){
   var M=p.money||[],ty=taxYearStart(),today=iso(new Date()),busy=moneyEdit!==null;
   var h='<div class="card" id="money"><div class="row" style="cursor:default">'+hd('dollar','Money in and out')+''+(M.length&&!busy?'<button class="edit" data-x="mcsv">Export CSV</button>':'')+'</div>';
@@ -16,10 +23,10 @@ function moneyCard(p){
   if(!M.length)return h+empty('dollar','No rent or bills logged yet','Record rent received and bills paid, with receipt photos, to see how the property is really doing and to make tax time easier.',
     '<div class="btns"><button class="go" data-x="madd" data-kind="in">Log rent</button><button class="go ghost" data-x="madd" data-kind="out">Add expense</button></div>')+'</div>';
   var inc=sum(M,function(x){return x.kind==='in'?mIn(x,ty,today):0}),out=sum(M,function(x){return x.kind==='out'?mIn(x,ty,today):0});
-  var rentIn=sum(M,function(x){return x.kind==='in'&&x.cat==='Rent'?mIn(x,ty,today):0}),from=p.date&&p.date>ty?p.date:ty,exp=p.rent*Math.max(0,dd(from,today))/7;
+  var rentIn=sum(M,function(x){return x.kind==='in'&&x.cat==='Rent'?mIn(x,ty,today):0}),from=[ty,p.date||'',p.fromProject||''].sort().pop(),exp=rentExp(p,from,today),moved=(p.rents||[]).some(function(r){return r.d>from&&r.d<=today});
   h+='<div class="grid">'+stat('Income this tax year',$$(inc))+stat('Expenses this tax year',$$(out))+stat('Net this tax year',$$(inc-out),inc-out<0?'neg':'pos')+
     stat('Rent received, of '+$$(exp)+' expected',$$(rentIn),rentIn<exp-p.rent?'neg':'')+'</div>'+
-    '<p class="sub" style="margin-top:8px">Tax year from '+fmtD(ty)+', up to today. Expected rent is '+$$(p.rent)+' a week since '+fmtD(from)+'. Mortgage repayments are under Mortgage.</p>';
+    '<p class="sub" style="margin-top:8px">Tax year from '+fmtD(ty)+', up to today. Expected rent is '+(moved?'the weekly rent at the time':$$(p.rent)+' a week')+' since '+fmtD(from)+'. Mortgage repayments are under Mortgage.</p>';
   if(M.length){
     var order=M.map(function(x,j){return j}).sort(function(a,b){return (M[b].date||'').localeCompare(M[a].date||'')}),shown=moneyAll?order:order.slice(0,10);
     h+='<div class="items" style="margin-top:12px;border:0;padding:0">'+shown.map(function(j){
@@ -106,10 +113,24 @@ function setupCard(p){
 }
 // Rent box at the top of Tenancy, where people tend to look for the rent: the weekly rent, "Change rent" (a rise also
 // becomes the tenancy's last rent increase, which sets the next one) and "Log rent received" (opens the Money form).
-// Each change is kept in p.rents as {d, v}.
+// Each change is kept in p.rents as {d, v}. One dated ahead (rent notices are given in advance) waits, marked f, until its
+// day: rentDue(), on every render, then makes it the weekly rent. ri is the last increase before it, to put back if it's
+// cancelled first.
 var rentChg=false;
+function rentDue(p){
+  if(p.type!=='rental'||!p.rents)return;var t=iso(new Date());
+  p.rents.filter(function(r){return r.f&&r.d<=t}).sort(function(a,b){return a.d<b.d?-1:1}).forEach(function(r){p.rent=r.v;delete r.f;delete r.ri});
+}
+function rentNext(p){return (p.rents||[]).filter(function(r){return r.f}).sort(function(a,b){return a.d<b.d?-1:1})[0]}
+function dropRent(p){
+  var n=rentNext(p);if(!n)return;
+  if(p.ten&&n.ri!==undefined)p.ten.ri=n.ri;
+  p.rents=p.rents.filter(function(r){return r!==n});isSample=false;render();
+}
+// The rent corrected in Edit details: the history's current entry follows it.
+function fixRent(p){var t=iso(new Date()),h=(p.rents||[]).filter(function(r){return !r.f&&r.d<=t}).sort(function(a,b){return a.d<b.d?-1:1});if(h.length)h[h.length-1].v=p.rent}
 function rentCard(p){
-  var t=p.ten||{},h='<div class="card" id="rentc">'+hd('dollar','Rent');
+  var t=p.ten||{},n=rentNext(p),h='<div class="card" id="rentc">'+hd('dollar','Rent');
   if(rentChg)return h+'<div class="grid" style="margin-top:0"><div><label>New weekly rent</label><input id="r2_amt" required value="'+(p.rent?fmtMoney(p.rent):'')+'"'+MONEY+'</div>'+
     '<div><label>From</label><input id="r2_date" type="date" required value="'+iso(new Date())+'"></div></div>'+
     // Only shown when the new rent is higher (rentNote): a drop never changes the increase date.
@@ -118,7 +139,8 @@ function rentCard(p){
     '<p class="sub" id="r2_note" style="margin-top:6px"></p><p class="sub neg formerr" style="margin-top:8px" role="alert"></p>'+
     '<div class="btns fbar"><button class="go" data-x="rentsave">Save rent</button><button class="go ghost" data-x="rentcancel">Cancel</button></div></div>';
   return h+'<div class="big2" style="margin-top:6px">'+$$(p.rent||0)+' <span class="sub" style="font-size:15px">a week</span></div>'+
-    (t.ri?'<p class="sub">Last increase '+fmtD(t.ri)+'</p>':'')+
+    (t.ri&&t.ri<=iso(new Date())?'<p class="sub">Last increase '+fmtD(t.ri)+'</p>':'')+
+    (n?'<p class="sub" style="margin-top:6px"><b>Changes to '+$$(n.v)+' a week on '+fmtD(n.d)+'</b> <button class="edit" data-x="rentdrop" style="margin-left:8px">Cancel change</button></p>':'')+
     '<div class="btns"><button class="go" data-x="rentlog">Log rent received</button><button class="go ghost" data-x="rentchg">Change rent</button></div></div>';
 }
 // Live note while changing the rent: the size of the change, and a warning if a rise comes within 12 months of the last.
@@ -136,8 +158,12 @@ function saveRent(p){
   // The first change also records the rent before it (from the last increase, lease start or purchase, if known),
   // so the history shows where it started.
   var was=p.ten&&(p.ten.ri||p.ten.ls)||p.date;if(!(p.rents&&p.rents.length)&&p.rent&&was&&was<d)p.rents=[{d:was,v:p.rent}];
-  if(v>(p.rent||0)&&$('r2_inc').checked)(p.ten=p.ten||{}).ri=d;
-  p.rent=v;p.rents=(p.rents||[]).filter(function(x){return x.d!==d}).concat([{d:d,v:v}]);
+  var e={d:d,v:v},ahead=d>iso(new Date());
+  // One change ahead at a time: a new one replaces it.
+  if(ahead){var n=rentNext(p);if(n){if(p.ten&&n.ri!==undefined)p.ten.ri=n.ri;p.rents=p.rents.filter(function(x){return x!==n})}e.f=1}
+  if(v>(p.rent||0)&&$('r2_inc').checked){if(ahead)e.ri=p.ten&&p.ten.ri||'';(p.ten=p.ten||{}).ri=d}
+  if(!ahead)p.rent=v;
+  p.rents=(p.rents||[]).filter(function(x){return x.d!==d}).concat([e]);
   rentChg=false;isSample=false;render();
 }
 function tenCard(p){
@@ -179,7 +205,7 @@ function addHhDocs(p,files){
   rcMsg='';
   Promise.all([].slice.call(files).map(function(f){
     return shrink(f).then(function(b){var r={id:uid(),name:f.name,type:b.type||f.type,added:iso(new Date())};return rcPut(Object.assign({blob:b},r)).then(function(){return r})});
-  })).then(function(l){p.hhDocs=(p.hhDocs||[]).concat(l);isSample=false;render()}).catch(function(){rcMsg='Couldn’t save that file in this browser. Private browsing can block it.';current()});
+  })).then(function(l){p=live(p);p.hhDocs=(p.hhDocs||[]).concat(l);isSample=false;render()}).catch(function(){rcMsg='Couldn’t save that file in this browser. Private browsing can block it.';current()});
 }
 function saveTen(p){
   p.ten={who:$('t_who').value.trim(),ls:$('t_ls').value,le:$('t_le').value,ri:$('t_ri').value,bond:num('t_bond'),lodged:$('t_lodged').checked};

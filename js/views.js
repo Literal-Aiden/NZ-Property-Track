@@ -169,7 +169,7 @@ var SECS=[['ov','Overview'],['costs','Costs'],['tl','Timeline'],['loan','Mortgag
 // Cover photo: one image per property, stored with the receipt files and included in backups.
 function addPhoto(p,f){
   shrink(f).then(function(b){var r={id:uid(),name:f.name,type:b.type||f.type,added:iso(new Date())};return rcPut(Object.assign({blob:b},r)).then(function(){return r})})
-    .then(function(r){if(p.photo)rcDel([p.photo.id]);p.photo=r;isSample=false;render()}).catch(function(){});
+    .then(function(r){p=live(p);if(p.photo)rcDel([p.photo.id]);p.photo=r;isSample=false;render()}).catch(function(){});
 }
 
 // Portfolio totals for owned properties. Cash flow: rentals are rent less expenses and repayments; projects are their holding cost.

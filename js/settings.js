@@ -3,9 +3,9 @@
 var BKEY='nzpt.backup',bkPend=null,bkMsg='';
 function lastBackup(){try{return localStorage.getItem(BKEY)}catch(e){return null}}
 function backupCard(){
-  var l=lastBackup(),h='<div class="card" id="bk">'+hd('save','Backup')+'<p class="sub" style="margin-top:4px">Your properties and receipts are saved only in this browser. Download a backup now and then and keep it somewhere safe, like cloud storage or an email to yourself. Imported sales data isn’t included.</p>'+
+  var l=lastBackup(),h='<div class="card" id="bk">'+hd('save','Backup')+'<p class="sub" style="margin-top:4px">'+(auth?'Your properties are synced to your account, but a backup is your own copy if something’s deleted by mistake. Download one now and then and keep it':'Your properties and receipts are saved only in this browser. Download a backup now and then and keep it')+' somewhere safe, like cloud storage or an email to yourself. Imported sales data isn’t included.</p>'+
     '<p class="sub" style="margin-top:6px"><b>'+(l?'Last backup '+fmtD(l):'Not backed up yet')+'</b></p>'+(bkMsg?'<p class="sub neg" style="margin-top:6px">'+esc(bkMsg)+'</p>':'');
-  if(bkPend){var n=bkPend.props.length,r=bkPend.receipts.length;return h+'<p style="margin:12px 0 0;font-size:14px">Backup from '+(bkPend.exported?fmtD(bkPend.exported):'an unknown date')+': '+n+' propert'+(n===1?'y':'ies')+', '+r+' receipt'+(r===1?'':'s')+'. Restoring replaces everything on this device.</p><div class="btns"><button class="go" data-x="bkok">Replace with backup</button><button class="go ghost" data-x="bkno">Cancel</button></div></div>'}
+  if(bkPend){var mem=inShared(),n=bkPend.props.length,r=bkPend.receipts.length;return h+'<p style="margin:12px 0 0;font-size:14px">Backup from '+(bkPend.exported?fmtD(bkPend.exported):'an unknown date')+': '+n+' propert'+(n===1?'y':'ies')+', '+r+' receipt'+(r===1?'':'s')+'. '+(mem?'You’re using '+esc(team().owner_email||'someone else')+'’s shared properties, and restoring would replace them for everyone, so only they can do that. Leave the shared properties first to restore your own.':'Restoring replaces everything on this device'+(auth?' and in your account':'')+(shared()?', for everyone you share with too':'')+'.')+'</p><div class="btns">'+(mem?'':'<button class="go" data-x="bkok">Replace with backup</button>')+'<button class="go ghost" data-x="bkno">Cancel</button></div></div>'}
   return h+(canShareFiles()?'<p class="sub" style="margin-top:6px">Share backup sends it straight to Google Drive, iCloud, email or a chat.</p>':'')+'<div class="btns">'+(canShareFiles()?'<button class="go" data-x="bksh">Share backup</button>':'')+'<button class="go'+(canShareFiles()?' ghost':'')+'" data-x="bkdl">Download backup</button><label class="go ghost filebtn">Restore<input type="file" accept=".json,.txt,application/json,text/plain" class="bkin" hidden></label></div></div>';
 }
 function installCard(){
@@ -115,15 +115,18 @@ function shareBackup(){
 function canShareFiles(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.txt',{type:'text/plain'})]}))}catch(e){return false}}
 function readBackup(f){
   var rd=new FileReader();
-  rd.onload=function(){bkMsg='';try{var d=JSON.parse(rd.result);if(d.app!=='nzpt'||!Array.isArray(d.props))throw 0;d.receipts=d.receipts||[];bkPend=d}catch(e){bkMsg='That file isn’t a Rent & Reno backup.'}drawSettings()};
+  rd.onload=function(){bkMsg='';try{var d=JSON.parse(rd.result);if(d.app!=='nzpt'||!Array.isArray(d.props))throw 0;d.props=d.props.filter(function(p){return p&&typeof p==='object'}).map(clean);d.receipts=d.receipts||[];bkPend=d}catch(e){bkMsg='That file isn’t a Rent & Reno backup.'}drawSettings()};
   rd.readAsText(f);
 }
+// Using someone else's shared properties.
+function inShared(){return !!(auth&&sync.space&&sync.space!==auth.uid)}
 function restore(){
+  if(!bkPend||inShared())return;
   var d=bkPend,recs=[];
   d.receipts.forEach(function(r){try{recs.push({id:r.id,name:r.name,type:r.type,added:r.added,blob:d2b(r.data)})}catch(e){}});
   rcTx('readwrite',function(s){s.clear();recs.forEach(function(r){s.put(r)})}).catch(function(){bkMsg='Receipts couldn’t be restored in this browser.'}).then(function(){
     for(var k in RCU)URL.revokeObjectURL(RCU[k]);RCU={};
-    props=d.props;cur=0;bkPend=null;resetCur();isSample=false;save();render();navTab('home');
+    props=d.props.map(function(p){return clean(p)});cur=0;bkPend=null;resetCur();isSample=false;save();render();navTab('home');
   });
 }
 // Installing as an app: Android/desktop Chrome offer an install prompt; iPhone needs Share → Add to Home Screen.
