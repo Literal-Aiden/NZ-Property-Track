@@ -144,9 +144,9 @@ function current(){
   if(pt){$('p1').innerHTML=pgrid(side,potView(p));fillCur(p);if(nearOpen)drawNear();return}
   var pr=p.type==='project',S=pr?SECS:SECS_R;
   if(!S.some(function(s){return s[0]===sec}))sec='ov';
-  // Owned properties are split into sections so the page stays short on a phone. A dot marks a section with something to deal with.
-  var flag={};alerts(p).forEach(function(a){flag[a.sec]=1});
-  side+='<div class="secnav">'+S.map(function(s){return '<button data-x="sec" data-sec="'+s[0]+'" class="'+(sec===s[0]?'on':'')+(flag[s[0]]?' dot':'')+'">'+s[1]+'</button>'}).join('')+'</div>';
+  // Owned properties are split into sections so the page stays short on a phone. A count marks a section with things to deal with.
+  var flag={};alerts(p).forEach(function(a){flag[a.sec]=(flag[a.sec]||0)+1});
+  side+='<div class="secnav">'+S.map(function(s){return '<button data-x="sec" data-sec="'+s[0]+'" class="'+(sec===s[0]?'on':'')+'">'+s[1]+(flag[s[0]]?'<em aria-label="'+flag[s[0]]+' to do">'+flag[s[0]]+'</em>':'')+'</button>'}).join('')+'</div>';
   var body={costs:costCard,tl:function(p){return timeCard(p)+picCard(p)},money:moneyCard,ten:tenCard,loan:loanCard}[sec];
   if(body){$('p1').innerHTML=pgrid(side,body(p));fillCur(p);return}
   if(valEdit)h+=valForm(p);
@@ -165,7 +165,7 @@ function current(){
   fillCur(p);
 }
 function pgrid(side,main){return '<div class="pgrid"><div class="pside">'+side+'</div><div class="pmain">'+main+'</div></div>'}
-var SECS=[['ov','Overview'],['costs','Costs'],['tl','Timeline &amp; progress'],['loan','Mortgage']],SECS_R=[['ov','Overview'],['money','Money'],['ten','Tenancy'],['loan','Mortgage']],sec='ov';
+var SECS=[['ov','Overview'],['costs','Costs'],['tl','Timeline'],['loan','Mortgage']],SECS_R=[['ov','Overview'],['money','Money'],['ten','Tenancy'],['loan','Mortgage']],sec='ov';
 // Cover photo: one image per property, stored with the receipt files and included in backups.
 function addPhoto(p,f){
   shrink(f).then(function(b){var r={id:uid(),name:f.name,type:b.type||f.type,added:iso(new Date())};return rcPut(Object.assign({blob:b},r)).then(function(){return r})})
@@ -179,27 +179,31 @@ function mgmtFee(p){return p.type==='rental'?(p.mgmt||0)/100*(p.rent||0)*52:0}
 function cashFlow(p){return p.type==='rental'?((p.rent||0)*52-(p.exp||0)-mgmtFee(p))/12-loanPay(p):-(p.hold||loanPay(p))}
 
 // Things that need attention, each pointing at the project section that deals with it.
+// k says when: 'late' (overdue), 'next' (coming up) or 'any' (no date), with d its date and r the short text shown at the
+// right on Home's To do card (days overdue, the date, or an amount).
 function alerts(p){
   var a=[],today=iso(new Date());
   if(p.type==='potential')return a;
+  function due(t,d,sec){var n=dd(today,d);a.push({t:t,sec:sec,k:n<0?'late':'next',d:d,r:n<0?-n+' day'+(n===-1?'':'s'):n?dm(d):'Today'})}
+  function any(t,sec,r){a.push({t:t,sec:sec,k:'any',r:r})}
   var L=parts(p);L.forEach(function(x){if(x.fixTerm==='float')return;var rf=refixOf(x);if(!rf)return;var d=dd(today,rf);
-    if(d<=90)a.push({t:(d<0?'Re-fix date passed':'Re-fix in '+d+' day'+(d===1?'':'s'))+(L.length>1?' ('+short(x.loan)+' part)':''),sec:'loan'})});
+    if(d<=90)due((d<0?'Re-fix date passed':'Re-fix in '+d+' day'+(d===1?'':'s'))+(L.length>1?' ('+short(x.loan)+' part)':''),rf,'loan')});
   if(p.type==='project'){
     var it=p.items||[],cm=it.length?sum(it,cmt):(p.spent||0),un=sum(it,function(x){return x.paid?0:x.amt});
-    if(p.budget&&cm>p.budget)a.push({t:'Over budget by '+$$(cm-p.budget),sec:'costs'});
-    if(un)a.push({t:$$(un)+' unpaid',sec:'costs'});
+    if(p.budget&&cm>p.budget)any('Over budget by '+$$(cm-p.budget),'costs');
+    if(un)any($$(un)+' unpaid','costs');
     if(!p.done){
-      var od=(p.tasks||[]).filter(function(x){return !x.ok&&x.d&&x.d<today}).length;
-      if(od)a.push({t:od+' overdue milestone'+(od>1?'s':''),sec:'tl'});
-      if(p.target&&p.target<today)a.push({t:'Past target finish',sec:'tl'});
+      var od=(p.tasks||[]).filter(function(x){return !x.ok&&x.d&&x.d<today}).map(function(x){return x.d}).sort();
+      if(od.length)due(od.length+' overdue milestone'+(od.length>1?'s':''),od[0],'tl');
+      if(p.target&&p.target<today)due('Past target finish',p.target,'tl');
     }
   }
   if(p.type==='rental'){
     var t=p.ten||{},left=t.le?dd(today,t.le):null,hl=hhLeft(p);
-    if(left!==null&&left<=60)a.push({t:left<0?'Fixed term ended':'Lease ends in '+left+' day'+(left===1?'':'s'),sec:'ten'});
-    if(t.bond&&!t.lodged)a.push({t:'Bond not lodged',sec:'ten'});
-    if(hl)a.push({t:'Healthy Homes: '+hl+' to do',sec:'ten'});
-    var hr=hhDue(p),hd2=hr?dd(today,hr):null;if(hd2!==null&&hd2<=60)a.push({t:hd2<0?'Healthy Homes report: review overdue':'Healthy Homes report: review in '+hd2+' day'+(hd2===1?'':'s'),sec:'ten'});
+    if(left!==null&&left<=60)due(left<0?'Fixed term ended':'Lease ends in '+left+' day'+(left===1?'':'s'),t.le,'ten');
+    if(t.bond&&!t.lodged)any('Bond not lodged','ten');
+    if(hl)any('Healthy Homes: '+hl+' to do','ten');
+    var hr=hhDue(p),hd2=hr?dd(today,hr):null;if(hd2!==null&&hd2<=60)due(hd2<0?'Healthy Homes report: review overdue':'Healthy Homes report: review in '+hd2+' day'+(hd2===1?'':'s'),hr,'ten');
   }
   return a;
 }

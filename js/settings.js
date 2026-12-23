@@ -19,9 +19,10 @@ function installCard(){
 // Appearance: light (the default, nothing saved), dark, or automatic (follows the device). Saved in nzpt.theme as
 // 'dark' or 'auto' and applied in index.html.
 // Colour themes: [data-accent value ('' is the default), name, swatch]. The colours themselves are in styles.css.
-var ACCENTS=[['','Pōhutukawa','#c2412d'],['harbour','Harbour','#2563a8'],['pounamu','Pounamu','#0f766e'],['twilight','Twilight','#7b3fa0'],['ironsand','Ironsand','#3b3735']];
+var ACCENTS=[['','Harbour','#1f5fa8'],['pohutukawa','Pōhutukawa','#ad2f24'],['pounamu','Pounamu','#17695a']];
 function themeCard(){
   var t=document.documentElement.dataset.theme||'auto',a=document.documentElement.dataset.accent||'';
+  if(!ACCENTS.some(function(o){return o[0]===a}))a=''; // a theme that's since been removed shows as Harbour
   return '<div class="card">'+hd('sun','Appearance')+'<div class="seg" style="margin-top:12px">'+[['light','Light'],['dark','Dark'],['auto','Automatic']].map(function(o){
     return '<button data-th="'+o[0]+'" class="'+(o[0]===t?'on':'')+'">'+o[1]+'</button>'}).join('')+'</div>'+
     '<p class="sub" style="margin-top:8px">Automatic follows your '+dev()+'’s light or dark setting.</p>'+
@@ -34,7 +35,7 @@ function setAccent(a){
   themeMeta();drawSettings();
 }
 // The browser's bar colour on phones (theme-color) follows the colour theme.
-function themeMeta(){var m=document.querySelector('meta[name="theme-color"]'),c=getComputedStyle(document.documentElement).getPropertyValue('--hero1').trim();if(m&&c)m.content=c}
+function themeMeta(){var m=document.querySelector('meta[name="theme-color"]'),c=getComputedStyle(document.documentElement).getPropertyValue('--top').trim();if(m&&c)m.content=c}
 themeMeta();
 function setTheme(t){
   if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;

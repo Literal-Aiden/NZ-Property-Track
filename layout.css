@@ -14,11 +14,12 @@ html{background:var(--card)}
 .nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:inherit}
 html.iosgap .nav{background:var(--bg)}
 body.typing .nav{display:none}
-.nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--mute);font:inherit;font-size:11px;padding:4px 0;cursor:pointer}
+.nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;padding:4px 0;cursor:pointer}
+.nav #plusbtn{padding:2px 0}
 .nav button .ic{width:22px;height:22px}
 .nav .brand{display:none}
 .nav button.on{color:var(--acc);font-weight:600}
-.nav .plus{width:56px;height:56px;margin-top:-26px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;box-shadow:0 6px 18px color-mix(in srgb,var(--hero1) 35%,transparent)}
+.nav .plus{width:48px;height:44px;border-radius:8px;background:var(--acc);color:var(--onacc);display:grid;place-items:center}
 .nav .plus .ic{width:26px;height:26px}
 .ndot{position:absolute;top:3px;left:calc(50% + 6px);width:8px;height:8px;border-radius:50%;background:var(--warn)}
 .ndot[hidden]{display:none}
@@ -27,30 +28,71 @@ body.typing .toast{bottom:16px}
 .ptitle{font-size:26px;line-height:1.2;margin:2px 0 4px;letter-spacing:-.01em}
 .hh2{font-size:17px;margin:24px 0 10px}
 .hh2 .sub{font-weight:400}
-.note{font-size:14px;padding:10px 12px;border-radius:12px;background:var(--acc2);margin:12px 0}
+.note{font-size:14px;padding:10px 12px;border-radius:8px;background:var(--acc2);margin:12px 0}
 .note a{color:var(--acc);font-weight:600}
-.card{box-shadow:0 1px 2px rgba(60,30,20,.05),0 4px 14px rgba(60,30,20,.05)}
-.sheetbox .card{box-shadow:none}
 
-/* Home */
-.hero{margin-top:14px;border:0;color:#fff;background:linear-gradient(135deg,var(--hero1),var(--hero2))}
-.hero .lab{font-size:13px;opacity:.85}
-.hero .big{font-size:36px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:2px 0 12px}
-.hero .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25)}
-.hero .row3 b{display:block;font-size:15px}
-.hero .row3 span{font-size:12px;opacity:.8}
-.chipline{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;background:rgba(255,255,255,.14);padding:8px 10px;border-radius:10px}
-.herobtn{border:0;background:#fff;color:var(--hero2);font:inherit;font-weight:600;padding:10px 16px;border-radius:12px;cursor:pointer}
-.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.qa button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
-.ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--acc2);color:var(--acc);flex:none}
-.att2{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.att2:first-child{border-top:0;padding-top:0}
-.att2:last-child{padding-bottom:0}
-.att2 .ib{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
-.att2 .tx{flex:1;min-width:0;display:flex;flex-direction:column}
-.att2 b{font-size:15px}
-.att2 .sub{font-size:13px}
+/* Home: the portfolio figures in a dark header (full width on a phone, a plain row on a computer), then cards. */
+.hhead{margin:calc(-16px - env(safe-area-inset-top,0px)) -16px 12px;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 16px;background:var(--top);color:var(--topon)}
+.hhead h1{margin:0;font-size:14px;font-weight:400;color:var(--topi)}
+.hhead .big{font-size:38px;font-weight:500;line-height:1.15;letter-spacing:-.01em}
+.hhead .big.sm{font-size:24px;letter-spacing:0;margin-top:4px}
+.hhead p{margin:4px 0 0;font-size:14px;color:var(--topi)}
+.figs{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
+.figs>*{display:block;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.figs span{display:block;font-size:13px;color:var(--topi);white-space:nowrap}
+.figs b{font-size:17px;font-weight:500;white-space:nowrap}
+.figs button{cursor:pointer}.figs .chev{font-size:17px;line-height:1;color:inherit;opacity:.7}
+#home>.note{margin:0 0 12px}
+#home::before{background:var(--top)!important}
+.herobtn{border:0;background:#fff;color:#141d2b;font:inherit;font-weight:600;min-height:44px;padding:0 16px;margin-top:16px;border-radius:8px;cursor:pointer}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px;margin-bottom:8px}
+.ch h2{margin:0;font-size:17px;font-weight:600;line-height:1.3}
+.lk{border:0;background:none;padding:8px 0;margin:-8px 0;font:inherit;font-size:15px;font-weight:500;color:var(--acc);cursor:pointer;white-space:nowrap}
+.plcard>.lk{margin:4px 0 -8px;min-height:44px}
+.late{color:var(--late)}
+/* Tabs within a card (To do, Money in and out). */
+.tb{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.tb button{min-height:44px;margin-bottom:-1px;padding:0;border:0;border-bottom:2px solid transparent;background:none;font:inherit;font-size:15px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.tb button.on{color:var(--ink);font-weight:600;border-color:var(--acc)}
+/* Rows in Home's cards: what, where underneath, and a figure or date at the right. */
+.hrows{margin-bottom:-12px}
+.hr{display:flex;justify-content:space-between;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left}
+button.hr{cursor:pointer}
+.hr:first-child{border-top:0}
+.hr span{min-width:0}.hr small{display:block;font-size:14px;color:var(--mute)}
+.hr b{flex:none;font-weight:500}
+/* Planner (planSvg in planner.js): solid bars for renos and tenancies, pale for fixed loans, red for overdue. */
+.plan{display:block;width:100%;height:auto}
+.plan text{font-size:13px;fill:var(--ink)}.plan .nm{font-weight:600}.plan .mu,.bars text{fill:var(--mute)}
+.plan .gl,.bars .gl{stroke:var(--line)}.plan .nw{stroke:var(--late);stroke-width:2}.plan .td{fill:var(--late);font-weight:600}
+.plan .br{fill:var(--in)}.plan .sf{fill:var(--soft)}.plan .lt{fill:var(--late)}.plan .on{fill:var(--onacc)}
+.plan .halo{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.plan .dl,.plan .dn{fill:var(--card);stroke:var(--late);stroke-width:2.5}.plan .dn{stroke:var(--in)}
+.plan [data-x]{cursor:pointer}
+/* Money in and out */
+.io{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 16px}
+.io>div{display:grid;align-content:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.io b{font-size:20px;font-weight:500;line-height:1.3}.io>div>span{font-size:14px;color:var(--mute)}
+.io i,.gleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.bars{display:block;width:100%;height:auto}.bars text{font-size:12px}
+.bi{fill:var(--in);background:var(--in)}.bo{fill:var(--out);background:var(--out)}
+.bars .hot{fill:transparent}.bars .on .hot{fill:var(--bg)}
+.mnote{margin-top:8px;font-size:13px}
+/* Loans by re-fix date */
+.ga{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 0}
+.ga path{fill:none;stroke-width:20}.ga text{text-anchor:middle}.ga .gt{font-size:26px;font-weight:500;fill:var(--ink)}.ga .gs{font-size:13px;fill:var(--mute)}
+.ga .lt{stroke:var(--late)}.ga .bo{stroke:var(--out)}.ga .bi{stroke:var(--in)}.ga .b2{stroke:color-mix(in srgb,var(--in) 45%,var(--card))}.ga .b3{stroke:color-mix(in srgb,var(--mute) 40%,var(--card))}
+.gleg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 16px;margin-top:16px}
+.gleg b{display:block;font-size:17px;font-weight:500}.gleg span{font-size:13px;color:var(--mute)}
+.gleg .lt{background:var(--late)}.gleg .b2{background:color-mix(in srgb,var(--in) 45%,var(--card))}.gleg .b3{background:color-mix(in srgb,var(--mute) 40%,var(--card))}
+/* Reno budgets */
+.bud{display:block;width:100%;padding:8px 0 12px;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.bud>span{display:flex;justify-content:space-between;gap:12px}.bud b{font-weight:500}.bud small{display:block;font-size:14px;color:var(--mute)}
+.bb{position:relative;display:block;height:8px;margin:8px 0 6px;border-radius:4px;overflow:hidden;background:var(--bg)}
+.bb u,.bb s{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--in) 40%,var(--card))}.bb s{background:var(--in)}
+.bb.ov u{background:color-mix(in srgb,var(--late) 40%,var(--card))}.bb.ov s{background:var(--late)}
+.hr.un{border-top:1px solid var(--line);padding-bottom:0}
+.ib{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;background:var(--acc2);color:var(--acc);flex:none}
 .chev{font-style:normal;font-size:22px;color:var(--mute)}
 .list .r{display:flex;justify-content:space-between;gap:12px;width:100%;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left}
 .list .r:first-child{border-top:0;padding-top:0}
@@ -65,10 +107,10 @@ button.r{cursor:pointer}
 /* Properties */
 .chips{display:flex;gap:8px;overflow-x:auto;margin:14px -16px;padding:0 16px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chips button{flex:none;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .card.prop{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:10px;margin-bottom:10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
-.ph{position:relative;width:72px;height:72px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;overflow:hidden}
+.ph{position:relative;width:72px;height:72px;border-radius:10px;flex:none;display:grid;place-items:center;color:#fff;overflow:hidden}
 .ph .ic{width:28px;height:28px}
 .ph img,.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .c-proj{background:#b9583a}
@@ -86,20 +128,18 @@ button.r{cursor:pointer}
 .scn .k{stroke:var(--card);stroke-width:2}
 /* Dark mode: the card colour would leave the walls looking hollow, so the houses are lit at night instead, with pale
    walls and glowing windows (and the reno's doorway). */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .scn .w{fill:#ece4dc}:root:not([data-theme="light"]) .scn .t{fill:#f2c14e}}
-:root[data-theme="dark"] .scn .w{fill:#ece4dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .scn .w{fill:#dfe5ea}:root:not([data-theme="light"]) .scn .t{fill:#f2c14e}}
+:root[data-theme="dark"] .scn .w{fill:#dfe5ea}
 :root[data-theme="dark"] .scn .t{fill:#f2c14e}
 .prop .info{flex:1;min-width:0;display:flex;flex-direction:column}
 .prop .info b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{align-self:flex-start;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;margin-top:4px}
 /* Property types (Properties list and table): each has its own colour (--ty-*, styles.css) for a stripe down the
-   left of its card or row, its tag, its group heading and the type badge on a cover photo. Potential buys, not
+   left of its table row on a computer, its tag, its group heading and the type badge on a cover photo. Potential buys, not
    owned yet, get a dashed outline. */
 .ty-project{--ty:var(--ty-project)}.ty-rental{--ty:var(--ty-rental)}.ty-potential{--ty:var(--ty-potential)}
 .t-project,.t-rental,.t-potential{background:color-mix(in srgb,var(--ty) 14%,transparent);color:var(--ty)}
 .t-project{--ty:var(--ty-project)}.t-rental{--ty:var(--ty-rental)}.t-potential{--ty:var(--ty-potential)}
-.card.prop{box-shadow:inset 4px 0 0 var(--ty,transparent),0 1px 2px rgba(60,30,20,.05),0 4px 14px rgba(60,30,20,.05);padding-left:14px}
-.card.prop.ty-potential{box-shadow:inset 4px 0 0 var(--ty)}
 .card.prop.ty-potential{border:1.5px dashed var(--ty);background:color-mix(in srgb,var(--card) 55%,transparent)}
 .tybadge{position:absolute;left:4px;bottom:4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ty);color:#fff;border:2px solid var(--card)}
 .ph .tybadge .ic{width:13px;height:13px}
@@ -110,7 +150,7 @@ button.r{cursor:pointer}
 .prop .num{text-align:right;flex:none;display:flex;flex-direction:column}
 .prop .num b{font-size:16px}
 .prop .num>span{font-size:12px;color:var(--mute)}
-.adot{position:absolute;top:6px;left:76px;width:12px;height:12px;border-radius:50%;background:var(--warn);border:2px solid var(--card)}
+.adot{position:absolute;top:6px;left:72px;width:12px;height:12px;border-radius:50%;background:var(--warn);border:2px solid var(--card)}
 
 /* Property page */
 .cover{position:relative;height:210px;margin:0 -16px;display:flex;align-items:flex-end;padding:16px 16px 34px;color:#fff;overflow:hidden}
@@ -136,14 +176,16 @@ button.r{cursor:pointer}
 .herocard .bar{margin:10px 0 6px}
 /* Section tabs stick just below the iPhone's status bar (safe area); once they're stuck, #p1.secstuck fills the strip above
    them (main.js), so content doesn't scroll behind the clock. Elsewhere the safe area is 0, so nothing changes. */
-.secnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:0;padding:3px;margin:14px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 12px var(--bg)}
+.secnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:6px;margin:8px -16px 8px;padding:8px 16px;background:var(--bg)}
 #p1.secstuck::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
 /* The main tabs scroll under the iPhone's status bar too: the strip behind it stays filled (it's the empty top padding
    before scrolling, and 0 high where there's no notch). */
 #home::before,#p0::before,#toolbody::before,#setbody::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
-.secnav button{display:block;flex:1;border:0;background:none;border-radius:9px;padding:8px 2px;font:inherit;font-size:13px;color:var(--mute)}
-.secnav button.on{background:var(--acc);color:var(--onacc);font-weight:600;border:0}
-.secnav button.dot::after{top:5px;right:6px}
+/* The section buttons: separate, outlined, and 44px tall, so they read as buttons at a glance; the open one is filled. A red
+   count says how many things in that section need attention. */
+.secnav button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-width:0;min-height:44px;border:1px solid var(--field);background:var(--card);border-radius:8px;padding:0 6px;font:inherit;font-size:14px;font-weight:500;color:var(--ink)}
+.secnav button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+.secnav em{font-style:normal;font-size:12px;font-weight:600;line-height:18px;min-width:18px;padding:0 5px;border-radius:8px;background:var(--warn);color:var(--card);text-align:center;position:absolute;top:-7px;right:-4px;box-shadow:0 0 0 2px var(--bg)}
 /* Page header (Back, the page name, an action), stuck to the top. Pages opened on top (.screen.page) have no top
    padding; the calculators sit in the Tools tab, which does (more on iPhone, for the notch), so their bar starts that
    far up and is pinned that far up, or content scrolled through the gap above it. */
@@ -159,22 +201,22 @@ button.r{cursor:pointer}
 /* New property: one tile per type, side by side, each in its type's colour; picking one opens its form. The other
    actions are rows grouped under the property type they're for, in its colour. */
 .pnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pnt button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;border:1px solid color-mix(in srgb,var(--ty) 30%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--ty) 10%,var(--card));color:var(--ink);font:inherit;text-align:center;cursor:pointer}
-.pnt .ib{width:42px;height:42px;border-radius:12px;background:var(--card);color:var(--ty)}
+.pnt button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;border:1px solid color-mix(in srgb,var(--ty) 30%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--ty) 10%,var(--card));color:var(--ink);font:inherit;text-align:center;cursor:pointer}
+.pnt .ib{width:42px;height:42px;border-radius:8px;background:var(--card);color:var(--ty)}
 .pnt b{font-size:14px;line-height:1.2}
 .pq{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;cursor:pointer}
 .pq>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
 .pgh{display:flex;align-items:center;gap:8px;margin:20px 2px 8px;font-size:13px;font-weight:600;color:var(--mute)}
 .pgh::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--ty)}
 .ftitle+.pgh{margin-top:4px}.ftitle+.pgh::before{display:none}
-.pq{padding:10px 12px;margin-bottom:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
-.pq .ib{width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--ty) 14%,var(--card));color:var(--ty)}
+.pq{padding:10px 12px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.pq .ib{width:36px;height:36px;border-radius:8px;background:color-mix(in srgb,var(--ty) 14%,var(--card));color:var(--ty)}
 .pq b{font-size:15px}
 .pq .sub{font-size:12px}
 .pq:active,.pnt button:active{transform:scale(.985)}
 @media (hover:hover){.pq:hover,.pnt button:hover{border-color:color-mix(in srgb,var(--ty) 55%,var(--line))}}
 /* Remaining term: years and months, or the end date, boxed together with "or" between (either fills in the other). */
-.tbox{margin-top:14px;padding:2px 12px 12px;border:1px solid var(--line);border-radius:14px}
+.tbox{margin-top:14px;padding:2px 12px 12px;border:1px solid var(--line);border-radius:10px}
 .tbox .tbl{font-weight:600;color:var(--ink)}
 .tterm label{margin-top:4px;font-size:12px}
 .tor{display:flex;align-items:center;gap:10px;margin:12px 0 -4px;font-size:12px;color:var(--mute)}
@@ -203,8 +245,8 @@ button.r{cursor:pointer}
 .setup .sudone{opacity:.75}.setup .sudone .ib{background:color-mix(in srgb,var(--good) 15%,var(--card));color:var(--good)}
 /* Type switch at the top of Add a property. */
 .segt{margin:8px 0 2px;gap:6px}.segt button{padding:8px 4px;font-size:14px}
-.pickp{display:flex;align-items:center;gap:12px;width:100%;padding:10px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.pickp .ph{width:48px;height:48px;border-radius:12px}
+.pickp{display:flex;align-items:center;gap:12px;width:100%;padding:10px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pickp .ph{width:48px;height:48px;border-radius:8px}
 .pickp .ph .ic{width:20px;height:20px}
 .pickp>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
 
@@ -218,7 +260,7 @@ button.r{cursor:pointer}
 
 /* Properties search */
 .psearch{position:relative;margin:12px 0 0}
-.psearch input{width:100%;padding:11px 12px 11px 38px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;box-sizing:border-box}
+.psearch input{width:100%;padding:11px 12px 11px 38px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;box-sizing:border-box}
 .psearch .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);width:18px;height:18px}
 
 /* Rates lookup link under the rates / annual expenses field */
@@ -235,11 +277,11 @@ button.r{cursor:pointer}
 .touring #plusbody{padding-bottom:calc(96px + var(--sab))}
 .touring .nav{z-index:2001;pointer-events:none}
 .nav button.tlit{color:var(--acc);font-weight:600}
-.nav button.tlit:not(#plusbtn)::after{content:'';position:absolute;inset:-3px 4px;border:2px solid var(--acc);border-radius:14px;animation:tring 1.6s ease-in-out infinite}
+.nav button.tlit:not(#plusbtn)::after{content:'';position:absolute;inset:-3px 4px;border:2px solid var(--acc);border-radius:10px;animation:tring 1.6s ease-in-out infinite}
 .nav #plusbtn.tlit .plus{animation:tplus 1.6s ease-in-out infinite}
 @keyframes tring{50%{opacity:.35}}
-@keyframes tplus{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hero1) 50%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--hero1) 15%,transparent)}}
-.tourbox{position:relative;width:100%;max-width:420px;max-height:62vh;overflow-y:auto;background:var(--bg);border-radius:20px;padding:22px 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:up .2s ease-out}
+@keyframes tplus{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 50%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--acc) 15%,transparent)}}
+.tourbox{position:relative;width:100%;max-width:420px;max-height:62vh;overflow-y:auto;background:var(--bg);border-radius:12px;padding:22px 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:up .2s ease-out}
 .tourbox h2{font-size:22px;margin:16px 0 6px;letter-spacing:-.01em}
 .tskip+h2{margin-top:2px;padding-right:56px}
 .tourbox p{margin:0 0 8px;font-size:15px}
@@ -247,7 +289,7 @@ button.r{cursor:pointer}
 .tourbox li{margin:4px 0}
 .tourbox .sub{margin-top:8px}
 .tskip{position:absolute;top:12px;right:12px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:6px 8px;cursor:pointer}
-.tlogo{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;margin-top:6px;color:#fff;background:linear-gradient(135deg,var(--hero1),var(--hero2))}
+.tlogo{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;margin-top:6px;color:#fff;background:var(--acc)}
 .tlogo .ic{width:32px;height:32px}
 .tdots{display:flex;justify-content:center;gap:6px;margin:14px 0 2px}
 .tdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
@@ -256,22 +298,23 @@ button.r{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.tourbox,.nav button.tlit::after,.nav #plusbtn.tlit,.nav #plusbtn.tlit .plus{animation:none}}
 /* Wide screens: the card stays put in the bottom right corner on every slide, one width and a height that fits the
    longest slide, so it doesn't jump about. On the + slide the + menu sits above the dim (not dimmed with the page),
-   with a shadow to lift it, centred in the space between the sidebar and the card; it scrolls with the mouse wheel or
+   with a shadow to lift it, centred in the space beside the card; it scrolls with the mouse wheel or
    trackpad, but its rows can't be clicked during the tour. */
 @media (min-width:900px){
   .nav::after{display:none}
   .sheet.tour,.sheet.tour.top{justify-content:flex-end;align-items:flex-end;padding:24px}
   .tourbox{width:380px;min-height:356px;max-height:calc(100vh - 48px);display:flex;flex-direction:column}
   .tourbox .tdots{margin-top:auto}
-  .touring #plus{z-index:2001;pointer-events:none;padding:24px 428px 24px 244px}
+  .touring #plus{z-index:2001;pointer-events:none;padding:88px 428px 24px 24px}
   .touring #plus .sheetbox{width:min(560px,100%);box-shadow:0 16px 48px rgba(0,0,0,.35);border:1px solid var(--line);animation:none}
   .touring #plusbody{padding-bottom:16px;pointer-events:auto;overscroll-behavior:contain}
   .touring #plusbody *{pointer-events:none}
   .nav #plusbtn.tlit{animation:tplus 1.6s ease-in-out infinite}
-  .nav button.tlit:not(#plusbtn)::after{inset:-4px;border-radius:14px}
+  .nav button.tlit{color:var(--topon)}
+  .nav button.tlit:not(#plusbtn)::after{inset:8px 0;border-color:var(--topon);border-radius:8px}
 }
 /* Not enough room beside the card: the + menu goes above it instead. */
-@media (min-width:900px) and (max-width:1099px){.touring #plus{padding:24px 24px 404px 244px}}
+@media (min-width:900px) and (max-width:1099px){.touring #plus{padding:88px 24px 404px 24px}}
 /* Dropdown picker (picker.js): a short panel at the bottom with the choices as buttons, in thumb reach. */
 .ddpick{z-index:2200}
 /* A light shade, so the form behind stays readable (the other panels use .45). */
@@ -283,7 +326,7 @@ button.r{cursor:pointer}
 .pkhead .tskip{position:static}
 .pkopts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .pkopts.one{grid-template-columns:1fr}
-.pkopts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;text-align:left;cursor:pointer;min-height:42px}
+.pkopts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px;text-align:left;cursor:pointer;min-height:42px}
 .pkopts button.on{border-color:var(--acc);background:var(--acc2);color:var(--acc);font-weight:600}
 /* Required fields left empty on save (missing() in forms.js): amber outline and label, a short note under the field,
    a quick shake, and a summary by the Save button naming what's missing. */
@@ -292,7 +335,7 @@ label.badl{color:var(--warn);font-weight:600}
 .ferr::before{content:"! ";}
 input.bad,select.bad{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
-.formerr.on{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--warn) 14%,transparent);border:1px solid var(--warn);color:var(--ink);font-size:14px;font-weight:600}
+.formerr.on{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--warn) 14%,transparent);border:1px solid var(--warn);color:var(--ink);font-size:14px;font-weight:600}
 .formerr.on::before{content:"!";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--warn);color:var(--bg);font-size:13px;font-weight:600}
 @media (prefers-reduced-motion:reduce){input.bad,select.bad{animation:none}}
 /* Tax year summary print (tax.js): only the summary is printed, in plain black on white. */
@@ -311,19 +354,19 @@ input.bad,select.bad{animation:shake .35s}
 .calnk .ic{width:15px;height:15px}
 /* Form Save / Cancel rows (.fbar) stay at the bottom of the screen while the form is in view, above the tab bar,
    so a long form can be saved one-handed without scrolling to its end. */
-.fbar{position:sticky;bottom:-35px;z-index:4;margin:14px -16px -16px;padding:12px 16px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 16px 16px}
+.fbar{position:sticky;bottom:-35px;z-index:4;margin:14px -16px -16px;padding:12px 16px;background:var(--card);border-top:1px solid var(--line);border-radius:0 0 10px 10px}
 /* Screens leave 100px at the bottom for the tab bar (about 65px tall), so the bar sits 35px into that space;
    while typing the tab bar hides, and in the edit panel there's no tab bar, so it goes to the very bottom. */
 body.typing .screen .fbar{bottom:calc(-100px - var(--sab))}
 .sheetbox .fbar{bottom:calc(-16px - var(--sab))}
 /* Empty sections (empty() in util.js): what's missing and why to add it, with the button to start. */
-.empty{margin-top:12px;padding:18px 14px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+.empty{margin-top:12px;padding:18px 14px;border:1px dashed var(--line);border-radius:10px;text-align:center}
 .empty>.ic{width:28px;height:28px;color:var(--acc);display:block;margin:0 auto 6px}
 .empty>b{display:block;font-size:16px;margin-bottom:4px}
 .empty .btns{margin-top:12px}
 /* Progress photos (picCard in timeline.js): before/after side by side, then every photo with its stage and date. */
 .ba{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.ba .th{position:relative;aspect-ratio:4/3;border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:0;background:var(--bg);cursor:pointer}
+.ba .th{position:relative;aspect-ratio:4/3;border:1px solid var(--line);border-radius:8px;overflow:hidden;padding:0;background:var(--bg);cursor:pointer}
 .ba img{width:100%;height:100%;object-fit:cover;display:block}
 .ba span{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600}
 .pic{display:flex;flex-direction:column;gap:3px;width:72px}
@@ -338,18 +381,15 @@ label.rcadd .ic{width:20px;height:20px}
 /* Buttons that open the camera or the phone's files (they leave the app for a moment), styled apart from the app's
    own buttons: dashed outline and an icon above, like the receipt tiles. */
 .ftiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-label.ftile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0;padding:12px 8px;border:1.5px dashed var(--acc);border-radius:12px;background:var(--acc2);color:var(--acc);font-size:14px;font-weight:600;cursor:pointer;text-align:center}
+label.ftile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0;padding:12px 8px;border:1.5px dashed var(--acc);border-radius:8px;background:var(--acc2);color:var(--acc);font-size:14px;font-weight:600;cursor:pointer;text-align:center}
 label.ftile .ic{width:24px;height:24px}
 label.rcadd{background:var(--acc2);border-width:1.5px;font-weight:600}
 /* The value row's "Updated …" date sits under the amount. */
 .list .r b.noloan .sub{font-weight:400;font-size:12px}
-/* Cash flow line on the Home portfolio card opens the cash flow page. */
-button.chipline{width:100%;border:0;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer}
-button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:.85}
 /* Cash flow page (drawCash in home.js): a card per property, best first. */
 .cfp{display:block;width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
 .cfh{display:flex;align-items:center;gap:12px}
-.cfh .ph{width:48px;height:48px;border-radius:12px}
+.cfh .ph{width:48px;height:48px;border-radius:8px}
 .cfh .info{flex:1;min-width:0;display:flex;flex-direction:column}
 .cfh .info b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cfh .num{text-align:right;display:flex;flex-direction:column}
@@ -357,32 +397,32 @@ button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:
 .cfp .bar{margin:10px 0 6px}
 
 /* ---------- Wide screens (desktop, landscape tablets) ----------
-   Phones are untouched: everything below only applies from 900px wide. The tab bar becomes a rail down the left,
+   Phones are untouched: everything below only applies from 900px wide. The tab bar becomes a dark bar across the top,
    pages sit in a centred column, lists use more columns, and slide-up panels open as centred dialogs. */
 @media (min-width:900px){
-  /* Sidebar: the app's name, a red "Add" button, then the sections with their names beside the icons. */
-  .nav{top:0;right:auto;width:220px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;gap:2px;
-    padding:calc(20px + env(safe-area-inset-top,0px)) 12px 16px;border-top:0;border-right:1px solid var(--line)}
-  /* The app icon and name at the top, which go back to Home. */
-  .nav .brand{order:-2;display:flex;align-items:center;gap:10px;padding:2px 10px 18px;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-.01em;text-decoration:none}
-  .nav .brand img{width:30px;height:30px;border-radius:8px;flex:none}
-  .nav .brand:hover{color:var(--acc)}
-  .nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px;border-radius:10px;font-size:15px}
-  .nav button:hover{background:var(--acc2);color:var(--acc)}
-  .nav button.on{background:var(--acc2)}
-  .nav #plusbtn{order:-1;margin-bottom:14px;justify-content:center;background:var(--acc);color:var(--onacc);font-weight:600}
+  /* Top bar: the app's icon and name (back to Home), the sections, and an Add button at the right. */
+  .nav{bottom:auto;display:flex;align-items:stretch;gap:4px;height:calc(64px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) calc(24px + max(0px,(100% - 1180px)/2)) 0;border-top:0;background:var(--top)}
+  .nav .brand{display:flex;align-items:center;gap:10px;margin-right:24px;font-size:18px;font-weight:600;color:var(--topon);text-decoration:none}
+  .nav .brand img{width:30px;height:30px;border-radius:7px;flex:none}
+  .nav button{flex-direction:row;gap:8px;padding:0 14px;border-top:3px solid transparent;border-bottom:3px solid transparent;font-size:15px;color:var(--topi)}
+  .nav button .ic{display:none}
+  .nav button:hover,.nav button.on{color:var(--topon)}
+  .nav button.on{border-bottom-color:var(--topon)}
+  .nav #plusbtn{order:1;margin-left:auto;align-self:center;height:40px;padding:0 18px 0 14px;border:0;border-radius:8px;background:var(--acc);color:var(--onacc);font-weight:600}
   .nav #plusbtn::after{content:"Add"}
-  .nav #plusbtn:hover{background:var(--acc);filter:brightness(1.08);color:var(--onacc)}
-  .nav .plus{margin:0;width:auto;height:auto;background:none;box-shadow:none}
-  .nav .plus .ic{width:20px;height:20px}
-  .nav .ndot{position:static;margin-left:auto}
-  body.typing .nav{display:grid}
-  .screens{left:220px}
-  /* A readable column, centred in the space beside the rail. */
-  .screen{padding:calc(24px + env(safe-area-inset-top,0px)) calc(24px + max(0px,(100% - 860px)/2)) 40px}
+  .nav #plusbtn:hover{filter:brightness(1.08);color:var(--onacc)}
+  .nav .plus{width:auto;height:auto;background:none}
+  .nav #plusbtn .ic{display:block;width:18px;height:18px}
+  .nav .ndot{position:static;background:var(--topon)}
+  body.typing .nav{display:flex}
+  .screens{top:calc(64px + env(safe-area-inset-top,0px))}
+  /* A readable column, centred under the bar. */
+  .screen{padding:24px calc(24px + max(0px,(100% - 860px)/2)) 40px}
   .screen.page{padding-top:0}
   .pagebar{margin:0 -24px 16px;padding-left:24px;padding-right:24px}
-  #toolbody>.pagebar{top:calc(-24px - env(safe-area-inset-top,0px));margin-top:calc(-24px - env(safe-area-inset-top,0px));padding-top:calc(34px + env(safe-area-inset-top,0px))}
+  .pagebar{padding-top:10px}
+  #toolbody>.pagebar{top:-24px;margin-top:-24px;padding-top:34px}
+  #home::before,#p0::before,#toolbody::before,#setbody::before,#p1.secstuck::before{display:none}
   .fbar,body.typing .screen .fbar{bottom:-40px}
   /* Properties two to a row (calculators: see Desktop calculators below). */
   /* Home and Properties get a wider column (dashboard, table); other pages stay at the reading width. */
@@ -391,24 +431,34 @@ button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:
   .card.prop:hover,.cfp:hover{border-color:var(--acc)}
   /* Panels and pickers as centred dialogs instead of sliding up from the bottom. */
   .sheet{justify-content:center;align-items:center;padding:24px}
-  .sheetbox{width:min(620px,100%);max-height:86vh;border-radius:18px}
+  .sheetbox{width:min(620px,100%);max-height:86vh;border-radius:14px}
   .sheetbox::before{display:none}
   .ddpick .sheetbox{width:min(460px,100%);max-height:70vh}
-  .toast{bottom:24px;left:calc(220px + 24px)}
+  .toast{bottom:24px}
   body.typing .toast{bottom:24px}
 }
 /* Desktop dashboard (Home) and properties table. On a phone .dash is an ordinary block and the extra cards aren't drawn. */
 @media (min-width:900px){
-  .dash{display:grid;grid-template-columns:3fr 2fr;gap:0 20px;align-items:start}
-  .dash>div{min-width:0}
-  .dqa,.dprops{grid-column:1/-1}
-  .dcf .card{margin-top:14px}
-  .dcf .card .hd{margin-bottom:4px}
-  .dqa .qa{grid-template-columns:repeat(4,1fr)}
-  .dprops .hh2{display:flex;align-items:center}
+  .hhead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:0 0 20px;padding:0;background:none;color:var(--ink)}
+  .hhead h1{font-size:26px;font-weight:500;line-height:1.2;color:var(--ink)}
+  .hhead p,.figs span{color:var(--mute)}
+  .hhead.wel{display:block;padding:32px;border-radius:10px;background:var(--top);color:var(--topon)}
+  .hhead.wel h1,.hhead.wel p{color:var(--topi)}.hhead.wel h1{font-size:15px;font-weight:400}
+  .figs{gap:36px;margin:0}.figs b{font-size:21px}
+  .figs button:hover b{color:var(--acc)}
+  #home>.note{margin:0 0 16px}
+  .dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .dash>.card{margin:0;padding:20px}
+  .dash>.w2{grid-column:span 2}.dash>.w3{grid-column:1/-1}
+  .dash .tb{gap:18px}
+  .mo{display:grid;grid-template-columns:minmax(0,1fr) 184px;gap:24px;margin-top:16px}
+  .io{order:1;grid-template-columns:1fr;margin:0}.io b{font-size:24px}
+  .hrows .hr:hover,.bud:hover{background:var(--bg);box-shadow:-12px 0 var(--bg),12px 0 var(--bg)}
+  .hprops .ptwrap{margin:0 -20px -20px}.hprops .ptable{border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+  .hprops .ptable th:first-child,.hprops .ptable td:first-child{padding-left:20px}.hprops .ptable th:last-child,.hprops .ptable td:last-child{padding-right:20px}
   #plist{display:block}
   .ptwrap{overflow-x:auto;margin-bottom:12px}
-  .ptable{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14px}
+  .ptable{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
   .ptable th{text-align:left;font-size:12px;font-weight:600;color:var(--mute);padding:12px 14px;white-space:nowrap;border-bottom:1px solid var(--line);user-select:none}
   .ptable th[data-sort]{cursor:pointer}
   .ptable th[data-sort]:hover,.ptable th.on{color:var(--acc)}
@@ -434,15 +484,15 @@ button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:
   #p1{padding-left:calc(24px + max(0px,(100% - 1180px)/2));padding-right:calc(24px + max(0px,(100% - 1180px)/2))}
   .pgrid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;align-items:start;padding-top:20px}
   .pside{display:block;position:sticky;top:20px}
-  .pside .cover{margin:0;border-radius:16px;height:200px}
+  .pside .cover{margin:0;border-radius:10px;height:200px}
   .pside .cvsc{width:116px;height:116px;bottom:18px;right:10px}
   .pside .cover.drawn .ctext{max-width:calc(100% - 116px)}
   .pside .cback{top:12px}
-  .pside .secnav{position:static;flex-direction:column;gap:4px;margin:12px 0 0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:none}
-  .pside .secnav button{flex-direction:row;justify-content:flex-start;padding:10px 12px;font-size:14px;border:0;border-radius:10px;background:none;text-align:left}
-  .pside .secnav button:hover{background:var(--acc2);color:var(--acc)}
-  .pside .secnav button.on{background:var(--acc);color:var(--onacc)}
-  .pside .secnav button.dot::after{top:50%;right:12px;margin-top:-4px}
+  .pside .secnav{position:static;flex-direction:column;gap:6px;margin:12px 0 0;padding:0;background:none}
+  .pside .secnav button{justify-content:flex-start;padding:0 14px;font-size:15px}
+  .pside .secnav button em{position:static;margin-left:auto;box-shadow:none}
+  .pside .secnav button.on em{background:var(--onacc);color:var(--acc)}
+  .pside .secnav button:not(.on):hover{border-color:var(--acc);color:var(--acc)}
 }
 /* Desktop calculators (drawTools in tools.js). The list: tiles in groups (TGROUPS) under headings, three to a row.
    An open calculator: the list of calculators down the left to switch between, then its name and description as the
@@ -457,13 +507,12 @@ button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:
   .tile .tico{width:40px;height:40px}
   .tile b{font-size:16px}
   .tile .sub{font-size:13px}
-  .tile:hover{box-shadow:0 2px 6px rgba(60,30,20,.06),0 8px 22px rgba(60,30,20,.07)}
   .tbname,.tdesc{display:none}
   .tpage{display:grid;grid-template-columns:210px minmax(0,1fr);gap:32px;align-items:start}
   .trail{display:flex;flex-direction:column;gap:2px;position:sticky;top:76px}
   .trail .grp{margin:14px 12px 6px;font-size:12px}
   .trail .grp:first-child{margin-top:4px}
-  .trail button{display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+  .trail button{display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
   .trail button .ic{width:18px;height:18px;color:var(--mute);flex:none}
   .trail button:hover{background:var(--acc2);color:var(--acc)}
   .trail button:hover .ic{color:var(--acc)}
@@ -472,13 +521,13 @@ button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:
   .thead{display:block;margin-bottom:16px}
   .thead .sub{font-size:15px}
   .tcalc.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;padding:0;border:0;background:none;box-shadow:none}
-  .tcalc .tin,.tcalc .tout{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(60,30,20,.05),0 4px 14px rgba(60,30,20,.05)}
+  .tcalc .tin,.tcalc .tout{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
   .tcalc .tin>.tsw:first-child{margin-top:0}
   .tcalc .tout{position:sticky;top:76px;margin-top:0}
   .tout .tres:first-child{margin-top:0}
   .tout .tres b{font-size:32px}
   .tempty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 16px}
-  .tempty .tico{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--acc2);color:var(--acc);margin-bottom:12px}
+  .tempty .tico{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;background:var(--acc2);color:var(--acc);margin-bottom:12px}
   .tempty b{display:block;font-size:16px}
   .tempty .sub{margin-top:4px}
 }
@@ -489,24 +538,12 @@ button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:
   .f2 .fld>label{margin-top:12px}
   .sheetbox{width:min(760px,100%)}
 }
-/* Desktop Home lists (Needs attention, Recent activity, Cash flow by property): rows run edge to edge of their card
-   and fill pale red on hover, like the properties table. */
-@media (min-width:900px){
-  .datt .card,.dact .card{padding:0;overflow:hidden}
-  .datt .att2,.dact .r,.datt .att2:first-child,.dact .r:first-child,.datt .att2:last-child,.dact .r:last-child{padding:12px 16px}
-  .dcf .r{width:calc(100% + 32px);margin:0 -16px;padding:11px 16px}
-  .dact .r,.dcf .r{cursor:pointer}
-  .datt .att2:hover,.dact .r:hover,.dcf .r:hover{background:var(--acc2)}
-}
 /* Colour theme swatches in Settings → Appearance (themeCard() in settings.js). */
-.accs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.accs button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:11px;cursor:pointer;min-width:0}
+.accs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.accs button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:11px;cursor:pointer;min-width:0}
 .accs i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .accs button.on{border-color:var(--acc);background:var(--acc2);font-weight:600}
 .accs button.on i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
-/* The names don't fit under five swatches on a phone ("Pōhutukawa" overflowed on iPhone), so there the chosen colour's
-   name is beside the Colour heading instead; computers show the names under the swatches too. */
-@media (max-width:899px){.accn{display:none}.accs button{padding:10px 2px}}
 /* Line charts (charts.js): value over time on a property's Overview, and the portfolio on Home. Thin 2px lines,
    recessive grid and labels, a legend with today's figures when there's more than one line, and a crosshair with a
    tooltip on hover or touch. */
@@ -522,12 +559,12 @@ button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:
 .ly{position:absolute;left:-48px;width:42px;text-align:right;transform:translateY(-50%);font-size:11px;line-height:1;color:var(--mute);pointer-events:none;font-variant-numeric:tabular-nums}
 .ldot{position:absolute;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--card);pointer-events:none}
 .lx{position:absolute;top:0;bottom:0;width:1px;background:var(--mute);opacity:.5;pointer-events:none}
-.ltip{position:absolute;top:-6px;transform:translateY(-100%);display:flex;flex-direction:column;gap:2px;padding:7px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.12);pointer-events:none;z-index:3}
+.ltip{position:absolute;top:-6px;transform:translateY(-100%);display:flex;flex-direction:column;gap:2px;padding:7px 10px;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.12);pointer-events:none;z-index:3}
 .ltip b{font-size:12px}
 .ltip[hidden]{display:none}
 .lxa{display:flex;justify-content:space-between;margin:6px 0 0 48px;font-size:11px;color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (min-width:900px){.dhist{grid-column:1/-1}.lplot{height:190px}}
+@media (min-width:900px){.lplot{height:190px}}
 
 /* Buttons show they've been pressed (and are dimmed while busy), which matters most with a mouse. */
 .go{transition:transform .08s,filter .08s}
@@ -535,7 +572,7 @@ button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:
 .go:disabled{opacity:.6;cursor:default}
 @media (hover:hover){.go:hover:not(:disabled){filter:brightness(1.07)}}
 /* Sync card: the sign-in link has been sent. */
-.sysent{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--good) 12%,var(--card))}
+.sysent{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--good) 12%,var(--card))}
 .sysent svg{flex:none;width:20px;height:20px;color:var(--good);margin-top:1px}
 .sysent p{margin:0;font-size:14px}
 /* Sharing (team.js): who is in the shared portfolio, an invite waiting, and adding someone. */
@@ -548,7 +585,7 @@ button.chipline .chev{margin-left:auto;font-style:normal;font-size:20px;opacity:
 .tmadd{display:flex;gap:8px;margin-top:4px}
 .tmadd input{flex:1;min-width:0}
 .tmadd .go{flex:none;width:auto;margin:0;padding:0 20px}
-.tminv{margin-top:12px;padding:12px;border-radius:12px;background:var(--acc2)}
+.tminv{margin-top:12px;padding:12px;border-radius:8px;background:var(--acc2)}
 .tminv p{margin:0 0 4px;font-size:14px}
 .tminv .btns{margin-top:8px}
 .byl{margin-top:4px;font-size:12px}

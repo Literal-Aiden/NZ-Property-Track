@@ -117,7 +117,7 @@ function portHist(){
   var xs=Object.keys(ds).sort();if(xs.length<2)return '';
   var val=[],eq=[],lend=[];
   xs.forEach(function(d){var a=0,l=0;own.forEach(function(o){if(o.from<=d){a+=at(o.v,d);l+=loanAt(o.p,d)}});val.push(a);lend.push(l);eq.push(a-l)});
-  return '<h2 class="hh2">Portfolio over time</h2><div class="card">'+
-    lchart(xs,[{name:'Value',col:'var(--mute)',v:val},{name:'Equity',col:'var(--good)',v:eq}],function(i){return '<span>Lending '+$$(lend[i])+'</span>'})+
-    '<p class="sub" style="margin-top:8px">From each purchase and every value you’ve entered. Equity uses the loan balances as you’ve entered them, so it’s an estimate.</p></div>';
+  return '<section class="card w3">'+cardH('Portfolio over time')+
+    lchart(xs,[{name:'Value',col:'var(--mute)',v:val},{name:'Equity',col:'var(--in)',v:eq}],function(i){return '<span>Lending '+$$(lend[i])+'</span>'})+
+    '<p class="sub" style="margin-top:8px">From each purchase and every value you’ve entered. Equity uses the loan balances as you’ve entered them, so it’s an estimate.</p></section>';
 }
