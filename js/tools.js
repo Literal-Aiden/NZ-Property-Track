@@ -106,7 +106,7 @@ var TOOLS=[
     var L=parts(p),x=L[0]||{},pt=p.type==='potential';if(!p.loan&&!p.rent)return null;
     return {loan:p.loan||0,rate:p.rate||'',type:x.ltype||p.ltype||'pi',term:x.term||p.term||30,
       rates:pt?p.rates||0:0,ins:pt?p.ins||0:0,maint:0,oth:pt?((p.power||0)+(p.oth!==undefined?p.oth:0))*12:p.type==='rental'?p.exp||0:0,
-      pm:p.type==='rental'&&p.mgmt||'',cur:p.type==='rental'||pt&&p.intent==='rent'?p.rent||0:0};
+      pm:p.type==='rental'&&p.mgmt||'',cur:p.type==='rental'||pt&&p.intent==='rental'?p.rent||0:0};
   },
   f:[{i:'loan',l:'Loan amount',k:'m'},{i:'rate',l:'Interest rate %',k:'n'},
      {i:'type',l:'Loan type',k:'s',sw:1,d:'pi',o:LOANT},{i:'term',l:'Term in years',k:'n',d:'30'},

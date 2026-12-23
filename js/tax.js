@@ -8,10 +8,10 @@ function tyLabel(y){return y+'–'+String(y+1).slice(2)}
 // The period counted: the tax year, but only up to today for the current one.
 function tyRange(y){var t=iso(new Date()),e=tyEndOf(y);return [tyStartOf(y),e<t?e:t]}
 // Mortgage interest over the period, month by month on each part's estimated balance (loanAt in charts.js: P&I
-// parts paid down, interest-only level) at its current rate. An estimate, since rates change.
+// parts paid down, interest-only level) at its rate for that balance. An estimate, since rates change.
 function taxInterest(p,a,b){
   var s=p.date&&p.date>a?p.date:a,end=addDays(b,1),t=0;if(s>b)return 0;
-  for(var d=s,n;d<end;d=n){n=addMonths(d,1);if(n>end)n=end;var days=dd(d,n),at=d;t+=sum(parts(p),function(x){return partAt(p,x,at)*(x.rate||0)/100*days/365})}
+  for(var d=s,n;d<end;d=n){n=addMonths(d,1);if(n>end)n=end;var days=dd(d,n),at=d;t+=sum(partsAt(p,at),function(x){return x.bal*x.rate/100*days/365})}
   return t;
 }
 // only: a property's index to summarise just that one (from its page), or null for every owned property.

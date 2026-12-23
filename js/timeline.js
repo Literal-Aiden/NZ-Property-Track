@@ -67,7 +67,7 @@ function addPics(p,files){
   rcMsg='';
   Promise.all([].slice.call(files).map(function(f){
     return shrink(f).then(function(b){var r={id:uid(),name:f.name,type:b.type||f.type,added:iso(new Date()),room:picRoom,stage:picStage};return rcPut(Object.assign({blob:b},r)).then(function(){return r})});
-  })).then(function(l){p.pics=(p.pics||[]).concat(l);isSample=false;render()}).catch(function(){rcMsg='Couldn’t save that photo in this browser. Private browsing can block it.';current()});
+  })).then(function(l){p=live(p);p.pics=(p.pics||[]).concat(l);isSample=false;render()}).catch(function(){rcMsg='Couldn’t save that photo in this browser. Private browsing can block it.';current()});
 }
 // A reno project's holding cost a month: its mortgage repayments (from the Mortgage section, so it follows any change
 // there) plus rates and insurance per year and power and other costs per month, as for potential buys. Projects saved

@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Only the app's own scripts can run (plus Leaflet, for the hidden sales map), so nothing in synced data can. The sha256 is
+     of the small script below: work it out again if that changes (the browser console shows the right one). -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdnjs.cloudflare.com 'sha256-wp7Buq/7EcGNRaoPqlh2vkWuPNzf19N521h0yoILjEw='">
 <title>Rent &amp; Reno</title>
 <meta name="theme-color" content="#c2412d">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,6 +65,7 @@
 <!-- Plain scripts sharing one global scope, no build step. main.js must load last. -->
 <script src="js/data.js"></script>
 <script src="js/util.js"></script>
+<script src="js/merge.js"></script>
 <script src="js/receipts.js"></script>
 <script src="js/sales.js"></script>
 <script src="js/costs.js"></script>

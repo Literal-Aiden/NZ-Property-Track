@@ -70,7 +70,7 @@ function loanAmt(i){
 // The parts as typed (raw values), so removing one can shift the rest up.
 var LPF=['amt','rate','fix','om','fs','rf'];
 // Remaining term fields: the end date fills in years and months, and years and months fill in the end date.
-function endIn(m){var d=new Date();d.setMonth(d.getMonth()+m);return iso(d)}
+function endIn(m){return addMonths(iso(new Date()),m)}
 function termFrom(i,src){
   var te=$('l_te'+i);if(!te)return;
   if(src==='te'){if(!te.value)return;var m=monthsTo(te.value);$('l_ty'+i).value=Math.floor(m/12)||'';$('l_tm'+i).value=m?m%12:''}
@@ -230,7 +230,7 @@ function unbad(e){
 }
 var loanOpen=false;
 function saveLoan(){
-  setLoan(props[editIdx],readParts());noteLoan(props[editIdx]);
+  keepLoan(props[editIdx]);setLoan(props[editIdx],readParts());noteLoan(props[editIdx]);
   isSample=false;cur=editIdx;editIdx=null;lpReset();newType=null;render();go(1,true);ovClose('sheet');
 }
 function addProp(){
@@ -243,7 +243,7 @@ function addProp(){
   else if(newType==='project'){p.budget=num('f_budget');p.spent=num('f_spent')}
   else{p.rent=num('f_rent');p.exp=num('f_exp');p.mgmt=num('f_mgmt');if(!wasEdit){p.setup=1;if(newRent==='existing')p.held=1}}
   if(newType!=='potential')setLoan(p,readParts());
-  isSample=false;newLoan='pi';lpReset();loanOpen=false;newType=null;if(editIdx!==null){var o=props[editIdx];['loan','rate','refix','fixTerm','fixStart','ltype','term','parts','comps','items','cats','start','target','target0','hold','tasks','done','plan','beds','land','spent','money','ten','hh','hhDocs','hhDate','pics','photo','vals','valueAt','rates','ins','power','oth','rents','loans','tgt','tgtT','fromProject','held','setup'].forEach(function(k){if(o[k]!==undefined&&p[k]===undefined)p[k]=o[k]});if(p.value!==o.value)noteVal(p);syncSpent(p);props[editIdx]=p;cur=editIdx;editIdx=null}else{if(num('f_value'))noteVal(p);if(p.loan)noteLoan(p);props.push(p);cur=props.length-1;resetCur()}render();go(1,true);if(wasEdit)ovClose('sheet');
+  isSample=false;newLoan='pi';lpReset();loanOpen=false;newType=null;if(editIdx!==null){var o=props[editIdx];['id','loan','rate','refix','fixTerm','fixStart','ltype','term','parts','comps','items','cats','start','target','target0','hold','tasks','done','plan','beds','land','spent','money','ten','hh','hhDocs','hhDate','pics','photo','vals','valueAt','rates','ins','power','oth','rents','loans','tgt','tgtT','fromProject','held','setup'].forEach(function(k){if(o[k]!==undefined&&p[k]===undefined)p[k]=o[k]});if(p.value!==o.value)noteVal(p);if(p.type==='rental'&&p.rent!==o.rent)fixRent(p);syncSpent(p);props[editIdx]=p;cur=editIdx;editIdx=null}else{if(num('f_value'))noteVal(p);if(p.loan)noteLoan(p);props.push(p);cur=props.length-1;resetCur()}render();go(1,true);if(wasEdit)ovClose('sheet');
 }
 // Re-render the form without losing what's been typed (e.g. when switching type or plan).
 function keepForm(){var v={},lm=$('loanmore'),cty=$('f_sub')&&$('f_sub').dataset.county;loanOpen=!!(lm&&lm.open);(editIdx===null?$('p2'):$('sheetbody')).querySelectorAll('input[id],select[id]').forEach(function(e){if(e.value)v[e.id]=e.value});form();for(var k in v){var e=$(k);if(e)e.value=v[k]}
