@@ -31,7 +31,7 @@ function drawHome(){
     S=pl+mo+S.join('');
   }else S=pl+td+mo+ga+bu+rec;
   $('home').innerHTML=h+n+'<div class="dash">'+S+portHist()+(w&&props.length?homeProps():'')+'</div>'+iosHint();
-  moneyPick(null);
+  moneyPick(null);fillThumbs();
   var l=lastBackup(),bd=l?days(l):null;$('setdot').hidden=isSample||!props.length||(bd!==null&&bd<=30);
 }
 // The latest dated rent, expenses and reno costs across all properties.
@@ -66,17 +66,16 @@ var QUICK={
 // The + menu's actions, grouped under the property type they're for (coloured by type): [quick action, icon, name, hint].
 // No quick action means the deal check calculator.
 var PLUS=[
-  ['rental','Rentals',[['rent','dollar','Rent received','Weekly or one payment'],['exp','receipt','Expense','Rates, insurance, and repairs']]],
-  ['project','Reno projects',[['cost','tool','Reno cost','With receipt photos'],['ms','clock','Milestone','Trades, consents, and inspections'],['pics','camera','Progress photos','Before, during, and after']]],
-  ['potential','Thinking of buying',[[null,'calc','Quick deal check','Is it worth an offer?']]]];
+  ['Rentals',[['rent','Rent received'],['exp','Expense']]],
+  ['Reno projects',[['cost','Reno cost'],['ms','Milestone'],['pics','Progress photos']]]];
 function openPlus(){drawPlus();$('plus').hidden=false;$('plusbody').scrollTop=0;ovOpen('plus')}
 function closePlusNow(){$('plus').hidden=true}
 function drawPlus(k){
   var h;
-  if(!k)h='<b class="ftitle">Add</b><div class="pgh">New property</div><div class="pnt">'+
-    NEWT.map(function(t){return '<button class="ty-'+t[0]+'" data-nt="'+t[0]+'"><span class="ib">'+ic(t[1])+'</span><b>'+t[2]+'</b></button>'}).join('')+'</div>'+
-    PLUS.map(function(g){return '<div class="ty-'+g[0]+'"><div class="pgh">'+g[1]+'</div>'+g[2].map(function(a){
-      return '<button class="pq" '+(a[0]?'data-q="'+a[0]+'"':'data-x="pdeal"')+'><span class="ib">'+ic(a[1])+'</span><span><b>'+a[2]+'</b><span class="sub">'+a[3]+'</span></span><i class="chev">›</i></button>'}).join('')+'</div>'}).join('');
+  if(!k)h='<h2 class="adh">New property</h2><div class="pnt">'+
+    NEWT.map(function(t){return '<button data-nt="'+t[0]+'">'+house(t[0])+'<b>'+t[1]+'</b></button>'}).join('')+'</div>'+
+    '<div class="adg">'+PLUS.map(function(g){return '<div><h3>'+g[0]+'</h3>'+g[1].map(function(a){return '<button data-q="'+a[0]+'">'+a[1]+'</button>'}).join('')+'</div>'}).join('')+'</div>'+
+    '<button class="go ghost" data-x="pdeal">Quick deal check</button>';
   else{
     var q=QUICK[k],ids=props.map(function(p,i){return i}).filter(function(i){return q.f(props[i])});
     h='<button class="back" data-x="phome">‹ Back</button><b class="ftitle">'+(ids.length?q.t:q.none)+'</b>'+
@@ -149,5 +148,5 @@ $('p3').addEventListener('click',function(e){var b=e.target.closest('.cfp');if(b
 // Your properties: a compact table, one row each, linking to the full Properties table.
 function homeProps(){
   return '<section class="card w3 hprops">'+cardH('Properties','<button class="lk" data-x="toprops">See all</button>')+
-    ptable(props.map(function(p,i){return i}),['addr','type','value','equity','cf','refix'],false)+'</section>';
+    ptable(props.map(function(p,i){return i}),['addr','value','loan','equity','cf','refix'],false)+'</section>';
 }

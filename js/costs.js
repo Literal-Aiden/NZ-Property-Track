@@ -8,13 +8,10 @@ function syncSpent(p){if(p.items&&p.items.length)p.spent=sum(p.items,function(x)
 function rcIds(p){return (p.items||[]).concat(p.money||[],[{rc:p.hhDocs},{rc:p.pics},{rc:p.photo?[p.photo]:[]}]).reduce(function(a,x){return a.concat((x.rc||[]).map(function(r){return r.id}))},[])}
 function costCard(p){
   var it=p.items||[],C=cats(p),busy=itemEdit!==null||catDraft;
-  var h='<div class="card" id="costs"><div class="row" style="cursor:default">'+hd('dollar','Reno costs')+''+(it.length&&!busy?'<button class="edit" data-x="csv">Export CSV</button>':'')+'</div>';
+  var h=(busy?'':budgetCard(p,true))+'<div class="card" id="costs">'+cardH('Costs by category',it.length&&!busy?'<button class="edit" data-x="csv">Export CSV</button>':'');
   if(itemEdit!==null)return h+itemForm(p)+'</div>';
   if(catDraft)return h+catForm(p)+'</div>';
-  if(it.length){
-    var cm=sum(it,cmt),unpaid=sum(it,function(x){return x.paid?0:x.amt}),ov=sum(it,function(x){return x.quote&&x.amt>x.quote?x.amt-x.quote:0});
-    h+='<div class="grid">'+stat('Spent (invoiced)',$$(p.spent))+stat('Committed incl. quotes',$$(cm),p.budget&&cm>p.budget?'neg':'')+stat('Unpaid invoices',$$(unpaid),unpaid?'neg':'')+stat('Over quotes',$$(ov),ov?'neg':'')+'</div>';
-  }else return h+empty('dollar','No costs logged yet','Itemise what you spend to see which parts of the reno are on track, and attach receipt photos to each cost.'+(p.spent?' Your '+$$(p.spent)+' spent so far becomes one cost under Other, which you can split up later.':''),
+  if(!it.length)return h+empty('dollar','No costs logged yet','Itemise what you spend to see which parts of the reno are on track, and attach receipt photos to each cost.'+(p.spent?' Your '+$$(p.spent)+' spent so far becomes one cost under Other, which you can split up later.':''),
     '<div class="btns"><button class="go" data-x="add">Add your first cost</button><button class="go ghost" data-x="cats">Category budgets</button></div>')+'<p class="sub" style="margin-top:10px">Amounts include GST.</p></div>';
   var shown=C.map(function(c,i){return {c:c,i:i,xs:it.map(function(x,j){return {x:x,j:j}}).filter(function(o){return o.x.cat===c.n})}}).filter(function(o){return o.c.b||o.xs.length});
   if(shown.length)h+='<div class="cats">'+shown.map(function(o){

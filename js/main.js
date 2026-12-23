@@ -108,6 +108,7 @@ $('p0').addEventListener('click',function(e){
   var f=e.target.closest('[data-f]');if(f){propFilter=f.dataset.f;list()}
   if(e.target.closest('[data-x="hadd"]'))openPlus();
 });
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches&&e.target.matches('.prow'))e.target.click()});
 $('p0').addEventListener('input',function(e){if(e.target.id==='pq'){propQ=e.target.value;plist()}});
 // Opens a property's page, optionally at a section.
 function openProp(i,s){if(cur!==i)resetCur();cur=i;if(s)sec=s;editIdx=null;render();go(1)}
@@ -116,7 +117,14 @@ $('p1').addEventListener('click',function(e){
   var b=e.target.closest('[data-x]');if(!b)return;
   var p=props[cur],x=b.dataset.x,k=+b.dataset.k;
   function edit(id){current();var c=$(id||'costs');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}
-  if(x==='sec'){sec=b.dataset.sec;valEdit=false;rentChg=false;current()}
+  // Opening a section from further down the page goes back to its top, just under the header.
+  if(x==='sec'||x==='att'||x==='do'){
+    sec=b.dataset.sec;valEdit=false;rentChg=false;if(x!=='sec')closeItem();var g=b.dataset.go,hh=this.querySelector('.hhead').offsetHeight;
+    if(g==='item')itemEdit=k;if(g==='dates')tlEdit=true;if(g==='ten')tenEdit=true;
+    current();if(this.scrollTop>hh)this.scrollTop=hh;
+    if(g==='hh')$('hhcard').scrollIntoView({behavior:'smooth',block:'start'});
+    if(g==='loan')$('editloan').click();
+  }
   else if(x==='cat'){var n=cats(p)[k].n;costOpen=costOpen===n?null:n;current()}
   else if(x==='add'){itemEdit='new';rcMsg='';edit()}
   else if(x==='item'){itemEdit=k;rcMsg='';edit()}
@@ -250,7 +258,7 @@ window.addEventListener('appinstalled',function(){installEvt=null;banner()});
 // (the phone's own back gesture) or on something that scrolls sideways or takes typing, and only with no panel open.
 var TABS=['home','p0','toolbody','setbody'],swX=null,swY=0,swT=0;
 function swipeable(t){
-  return !t.closest('input,select,textarea,.chips,.sugg,.track,.lparts,.leaflet-container,.lplot,.toast')&&$('sheet').hidden&&$('plus').hidden&&$('pick').hidden&&$('tour').hidden&&$('ob').hidden&&!document.body.classList.contains('typing');
+  return !t.closest('input,select,textarea,.ptabs,.sugg,.track,.lparts,.leaflet-container,.lplot,.toast')&&$('sheet').hidden&&$('plus').hidden&&$('pick').hidden&&$('tour').hidden&&$('ob').hidden&&!document.body.classList.contains('typing');
 }
 function swipeTo(d){
   var on=document.querySelector('.screen.on'),id=on&&on.id;
@@ -282,7 +290,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 }
 render();drawTools();show('home');
 // Crossing the desktop width redraws Home and Properties (dashboard and table on wide screens, cards on a phone).
-if(window.matchMedia){var wq=matchMedia('(min-width:900px)'),wr=function(){list();drawHome()};if(wq.addEventListener)wq.addEventListener('change',wr);else if(wq.addListener)wq.addListener(wr)}
+if(window.matchMedia){var wq=matchMedia('(min-width:900px)'),wr=function(){list();drawHome();if($('p1').classList.contains('on')&&!busy())current()};if(wq.addEventListener)wq.addEventListener('change',wr);else if(wq.addListener)wq.addListener(wr)}
 // First start: the welcome tour, then (once it closes) getting set up. Otherwise getting set up, if it hasn't been shown.
 if(!tourSeen())openTour();else setTimeout(obMaybe,1000);
 // Slide-up panels (the + menu, the edit panel, getting set up, the dropdown picker) close with a swipe down, like the

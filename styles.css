@@ -46,9 +46,9 @@ h1{font-size:22px;margin:8px 0 2px}
 label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--field);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
 textarea{display:block;resize:vertical;min-height:96px;line-height:1.4}
-.seg{display:flex;gap:8px}
-.seg button{flex:1;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
-.seg button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
+.seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.seg button{flex:1;min-width:0;min-height:36px;padding:6px 4px;border:1px solid transparent;background:none;color:var(--mute);border-radius:6px;font:inherit;font-size:15px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);border-color:var(--field);font-weight:600}
 .go{width:100%;margin-top:18px;padding:12px;border:0;border-radius:8px;background:var(--acc);color:var(--onacc);font:inherit;font-weight:600;cursor:pointer}
 .sample a{color:var(--acc)}
 .ac{position:relative}
@@ -79,7 +79,7 @@ label.edit{display:inline-block;margin:0;color:var(--ink)}
 .edit:disabled{opacity:.5;cursor:default}
 .seg button{white-space:normal}
 .btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.btns .go{margin:0;flex:1;min-width:130px;text-align:center}
+.btns .go{padding:12px 6px;margin:0;flex:1;min-width:130px;text-align:center}
 .go.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
 .cats{margin-top:14px}
 .catrow{padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
@@ -134,36 +134,26 @@ label.rcadd{width:72px;height:72px;margin:0;display:flex;align-items:center;just
 @keyframes fadeup{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.enter{animation:none}}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.hd{display:inline-flex;align-items:center;gap:8px}
-.hd .ic{color:var(--acc)}
+.hd{display:block;font-size:16px;font-weight:600}
 .tab{display:flex;align-items:center;justify-content:center;gap:6px}
 .tab .ic{width:16px;height:16px}
 .tab.on .ic{color:var(--acc)}
 .secnav button{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:8px;padding:7px 2px 6px;font-size:12px}
 .secnav button .ic{width:17px;height:17px}
-.prop>div{flex:1;min-width:0}
 .fsec{display:flex;align-items:center;gap:8px;margin:24px 0 4px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink)}
-.fsec .ic{color:var(--acc)}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
-i.opt{font-style:normal;font-size:11px;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 6px;margin-left:2px;white-space:nowrap}
+i.opt{font-style:normal;font-size:12px;padding:0;border:0;color:var(--mute)}
 .sheetbox.tall{min-height:70vh}
-.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s}
-.tile:hover,.tile:focus-visible{border-color:var(--acc)}
-.tile .tico{width:36px;height:36px;display:grid;place-items:center;border-radius:8px;background:var(--acc2);color:var(--acc);margin-bottom:4px}
-.tile b{font-size:15px;line-height:1.25}
-.tile .sub{font-size:12px;line-height:1.35}
 .fgrid .wide{grid-column:1/-1}
-.tres{margin-top:16px;padding:14px;border-radius:8px;background:var(--acc2)}
+.tres{margin-top:20px;padding:16px 0 0;border-top:1px solid var(--line)}
 .tres b{display:block;font-size:26px;line-height:1.1}
 .tres span{font-size:13px;color:var(--mute)}
 .tout .lines{margin-top:6px}
 /* Tools groups and the calculator list beside an open one are for wide screens (layout.css); on a phone the tiles flow
    as one grid in TOOLS order, and an empty result is just a line under the fields. */
 .tgset{display:contents}
-.tgh,.trail,.thead,.tempty .tico,.tempty b{display:none}
+.trail,.thead,.tempty b{display:none}
 .tempty .sub{margin-top:14px}
-.prop .chev{font-style:normal;font-size:24px;color:var(--mute);flex:none}
 .card.cur{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
 .stat.wide{grid-column:1/-1}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(16px + var(--sab));z-index:2500;max-width:480px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 12px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;animation:fadeup .2s ease-out}
@@ -178,12 +168,11 @@ i.opt{font-style:normal;font-size:11px;color:var(--mute);background:var(--bg);bo
 .toast #toastx{width:30px;height:30px;padding:0;margin-left:-4px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
 .toast #toastx[hidden]{display:none}.toast #toastx .ic{width:16px;height:16px}.toast #toastx:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 input.bad,select.bad{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
-.more{margin-top:18px;border:1px solid var(--line);border-radius:8px;padding:0 12px}
-.more summary{padding:12px 0;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.more{margin-top:24px;border-top:1px solid var(--line)}
+.more summary{padding:16px 0 12px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
 .more summary::-webkit-details-marker{display:none}
 .more summary::after{content:"+";color:var(--acc);font-size:20px;line-height:1}
 .more[open] summary::after{content:"–"}
-.more[open]{padding-bottom:12px}
 /* The other colour themes (Settings → Appearance, saved as nzpt.accent and set as data-accent on <html> by the script in
    index.html's <head>). Harbour is the default, with no data-accent. Pōhutukawa's buttons are red, so its warnings are amber. */
 :root[data-accent="pohutukawa"]{--out:#dd9a3a;--late:var(--acc);--bg:#f3f3f4;--ink:#211d1f;--mute:#676165;--line:#e2e0e1;--acc:#ad2f24;--acc2:#f8e9e7;--warn:#a0620e;--top:#211d1f;--topi:#b8b1b4;--ty-rental:#3f5a73;--ty-potential:#676165}

@@ -43,8 +43,8 @@ function setTheme(t){
   drawSettings();
 }
 function drawSettings(){
-  $('setbody').innerHTML='<h1 class="ptitle" style="margin-bottom:14px">Settings</h1>'+syncCard()+teamCard()+backupCard()+taxCard()+themeCard()+installCard()+
-    '<div class="card">'+hd('list','Welcome tour')+'<p class="sub" style="margin-top:4px">A quick look at what the app does and where things are.</p><button class="go ghost" data-x="tour">Show the tour</button></div>'+sugCard();
+  $('setbody').innerHTML='<div class="hhead st"><h1>Settings</h1></div><div class="setg"><div>'+syncCard()+teamCard()+backupCard()+taxCard()+'</div><div>'+themeCard()+installCard()+
+    '<div class="card">'+hd('list','Welcome tour')+'<p class="sub" style="margin-top:4px">A quick look at what the app does and where things are.</p><button class="go ghost" data-x="tour">Show the tour</button></div>'+sugCard()+'</div></div>';
 }
 // Suggestions: a note to the app's maker, saved to the suggestions table in Supabase (supabase/schema.sql). Anyone can
 // send one, signed in or not; nobody can read them back through the app (only in the Supabase dashboard). Signed in,

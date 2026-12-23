@@ -58,8 +58,14 @@ function planCard2(){
   return '<section class="card w3 plcard">'+cardH('Planner')+planSvg(sh,sp[0],sp[1],homeW())+
     (n>PLAN_MAX?'<button class="lk" data-x="planall">'+(planAll?'Show fewer':'Show all '+n+' properties')+'</button>':'')+'</section>';
 }
-function planSvg(L,from,to,W){
-  var ph=!wide(),X0=ph?0:160,now=iso(new Date()),y=30,o='',span=dd(from,to);
+// One property's lane, for its Overview ('' when it has nothing dated in view).
+function propPlan(p){
+  var sp=planSpan(),r=planOf(p,sp[0],sp[1]);if(!r.bars.length&&!r.dots.length)return '';
+  return '<section class="card w3 plcard">'+cardH('Planner')+planSvg([{p:p,i:cur,r:r}],sp[0],sp[1],homeW(),true)+'</section>';
+}
+// one: a single property, so no names.
+function planSvg(L,from,to,W,one){
+  var ph=!wide(),X0=ph||one?0:160,now=iso(new Date()),y=30,o='',span=dd(from,to);
   function x(d){return X0+Math.max(0,Math.min(1,dd(from,d)/span))*(W-X0)}
   var xn=x(now);
   function tx(px,py,t,c,end){return '<text x="'+px.toFixed(1)+'" y="'+py+'"'+(c?' class="'+c+'"':'')+(end?' text-anchor="end"':'')+'>'+esc(t)+'</text>'}
@@ -67,9 +73,9 @@ function planSvg(L,from,to,W){
   L.forEach(function(q,k){
     if(k)o+='<path d="M0 '+(y-2)+'H'+W+'" class="gl"/>';
     // The address, cut to fit beside the lanes on a computer; above them on a phone.
-    var nm=q.p.addr,mx=(ph?W:X0-12)*.93;if(txW(nm)>mx){while(nm&&txW(nm+'…')>mx)nm=nm.slice(0,-1);nm+='…'}
-    o+='<g data-x="cfp" data-i="'+q.i+'">'+tx(0,y+24,nm,'nm halo')+(ph?'':tx(0,y+42,(q.p.sub||'').split(',')[0].slice(0,22),'mu'))+'</g>';
-    var y0=y;y+=ph?34:8;
+    if(!one){var nm=q.p.addr,mx=(ph?W:X0-12)*.93;if(txW(nm)>mx){while(nm&&txW(nm+'…')>mx)nm=nm.slice(0,-1);nm+='…'}
+    o+='<g data-x="cfp" data-i="'+q.i+'">'+tx(0,y+24,nm,'nm halo')+(ph?'':tx(0,y+42,(q.p.sub||'').split(',')[0].slice(0,22),'mu'))+'</g>'}
+    var y0=y;y+=ph&&!one?34:8;
     q.r.bars.filter(function(b){return !b.soft}).forEach(bar);
     dots();
     q.r.bars.filter(function(b){return b.soft}).forEach(bar);
@@ -101,7 +107,7 @@ function planSvg(L,from,to,W){
       }
       o+=h;y+=4;
     }
-    y=Math.max(y+8,ph?0:y0+54);
+    y=Math.max(y+8,ph||one?0:y0+54);
   });
   var g='',m=from;while(m<to){var xm=x(m);g+='<path d="M'+xm.toFixed(1)+' 26V'+(y-4)+'" class="gl"/>'+(xm>xn-(ph?28:34)&&xm<xn+(ph?44:4)?'':tx(xm+(ph?2:6),16,MON[+m.slice(5,7)-1],'mu'));m=addMonths(m,1)}
   var te=xn+44>W||!ph;
@@ -211,4 +217,4 @@ if(DESK){
 }
 // The charts are drawn to the window's width, so draw again once it settles at a new one.
 var hwT=null,hwLast=homeW();
-window.addEventListener('resize',function(){clearTimeout(hwT);hwT=setTimeout(function(){var w=homeW();if(w!==hwLast){hwLast=w;drawHome()}},200)});
+window.addEventListener('resize',function(){clearTimeout(hwT);hwT=setTimeout(function(){var w=homeW();if(w!==hwLast){hwLast=w;drawHome();if($('p1').classList.contains('on')&&!busy())current()}},200)});

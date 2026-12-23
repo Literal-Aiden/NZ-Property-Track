@@ -43,7 +43,7 @@ body.typing .toast{bottom:16px}
 .figs b{font-size:17px;font-weight:500;white-space:nowrap}
 .figs button{cursor:pointer}.figs .chev{font-size:17px;line-height:1;color:inherit;opacity:.7}
 #home>.note{margin:0 0 12px}
-#home::before{background:var(--top)!important}
+#home::before,#p0::before,#toolbody::before,#setbody::before{background:var(--top)!important}
 .herobtn{border:0;background:#fff;color:#141d2b;font:inherit;font-weight:600;min-height:44px;padding:0 16px;margin-top:16px;border-radius:8px;cursor:pointer}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px;margin-bottom:8px}
 .ch h2{margin:0;font-size:17px;font-weight:600;line-height:1.3}
@@ -104,79 +104,62 @@ button.hr{cursor:pointer}
 .list .r b.noloan .edit{font-weight:600;color:var(--acc)}
 button.r{cursor:pointer}
 
-/* Properties */
-.chips{display:flex;gap:8px;overflow-x:auto;margin:14px -16px;padding:0 16px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
-.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.card.prop{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:10px;margin-bottom:10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
-.ph{position:relative;width:72px;height:72px;border-radius:10px;flex:none;display:grid;place-items:center;color:#fff;overflow:hidden}
-.ph .ic{width:28px;height:28px}
-.ph img,.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.c-proj{background:#b9583a}
-.c-rent{background:#467560}
-.c-pot{background:#616d8a}
-.ph.ty-project,.ph.ty-rental,.ph.ty-potential{background:color-mix(in srgb,var(--ty) 13%,var(--card))}
-/* The house drawings (scene() in views.js): g ground, w walls, t tinted fill, d solid fill, l lines, k marks on a solid fill. */
-.scn{width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.scn .g{fill:color-mix(in srgb,var(--ty) 32%,var(--card))}
-.scn .w{fill:var(--card);stroke:var(--ty);stroke-width:2.2}
-.scn .w.dash{stroke-dasharray:4 3}
-.scn .t{fill:color-mix(in srgb,var(--ty) 30%,var(--card));stroke:var(--ty);stroke-width:1.5}
-.scn .d{fill:var(--ty)}
-.scn .l{stroke:color-mix(in srgb,var(--ty) 75%,var(--ink));stroke-width:2.2}
-.scn .k{stroke:var(--card);stroke-width:2}
-/* Dark mode: the card colour would leave the walls looking hollow, so the houses are lit at night instead, with pale
-   walls and glowing windows (and the reno's doorway). */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .scn .w{fill:#dfe5ea}:root:not([data-theme="light"]) .scn .t{fill:#f2c14e}}
-:root[data-theme="dark"] .scn .w{fill:#dfe5ea}
-:root[data-theme="dark"] .scn .t{fill:#f2c14e}
-.prop .info{flex:1;min-width:0;display:flex;flex-direction:column}
-.prop .info b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tag{align-self:flex-start;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;margin-top:4px}
-/* Property types (Properties list and table): each has its own colour (--ty-*, styles.css) for a stripe down the
-   left of its table row on a computer, its tag, its group heading and the type badge on a cover photo. Potential buys, not
-   owned yet, get a dashed outline. */
+/* Properties: search and filter tabs in the dark header, then a card per type listing its properties. */
+.hhead.pl{padding-bottom:0}
+.hhead.pl h1{font-size:22px;font-weight:600;line-height:1.3;color:var(--topon);padding-bottom:12px}
+.ptabs{display:flex;flex-direction:column-reverse}
+.ptabs .tb{gap:16px;margin:4px 0 0;border:0;overflow-x:auto;scrollbar-width:none}
+.ptabs .tb::-webkit-scrollbar{display:none}
+.ptabs .tb button{color:var(--topi);margin:0}.ptabs .tb button.on{color:var(--topon);border-color:var(--topon)}
+.psearch{position:relative;display:block;margin:0}
+.psearch input{width:100%;min-height:44px;padding:8px 12px 8px 40px;border:1px solid transparent;border-radius:8px;background:color-mix(in srgb,var(--topon) 14%,var(--top));color:var(--topon);font:inherit;box-sizing:border-box}
+.psearch input::placeholder{color:var(--topi);opacity:1}
+.psearch .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--topi);width:18px;height:18px}
+.prop{display:flex;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.prop:last-child{padding-bottom:0}.prop:first-child{border-top:0;padding-top:0}
+.prop .info{flex:1;min-width:0}
+.pl1{display:flex;justify-content:space-between;gap:12px}
+.pl1>:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl1>:last-child{flex:none}.pl1 b{font-weight:500}
+.ptd{display:block;margin-top:8px;font-size:14px;line-height:1.4}.ptd b{font-weight:500}
+/* A property's picture: its cover photo, or a small drawn house (house() in views.js). */
+.ph{position:relative;width:48px;height:48px;border-radius:8px;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--bg)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hs{width:44px;height:40px}
+.hs .f{fill:var(--in)}.hs .w{fill:color-mix(in srgb,var(--in) 55%,var(--card))}.hs .d{fill:var(--card)}
+.hs .s{fill:none;stroke:var(--out);stroke-width:1.5}.hs .o{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 3}
+/* Property types keep a colour each in the + menu and forms. */
 .ty-project{--ty:var(--ty-project)}.ty-rental{--ty:var(--ty-rental)}.ty-potential{--ty:var(--ty-potential)}
-.t-project,.t-rental,.t-potential{background:color-mix(in srgb,var(--ty) 14%,transparent);color:var(--ty)}
-.t-project{--ty:var(--ty-project)}.t-rental{--ty:var(--ty-rental)}.t-potential{--ty:var(--ty-potential)}
-.card.prop.ty-potential{border:1.5px dashed var(--ty);background:color-mix(in srgb,var(--card) 55%,transparent)}
-.tybadge{position:absolute;left:4px;bottom:4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ty);color:#fff;border:2px solid var(--card)}
-.ph .tybadge .ic{width:13px;height:13px}
-.pgrp{display:flex;align-items:center;gap:8px;margin:20px 2px 8px;font-size:14px;font-weight:600;color:var(--ty)}
-.pgrp:first-child{margin-top:4px}
-.pgrp .ic{width:18px;height:18px}
-.pgrp span{font-weight:600;font-size:12px;padding:0 8px;border-radius:99px;background:color-mix(in srgb,var(--ty) 14%,transparent)}
-.prop .num{text-align:right;flex:none;display:flex;flex-direction:column}
-.prop .num b{font-size:16px}
-.prop .num>span{font-size:12px;color:var(--mute)}
-.adot{position:absolute;top:6px;left:72px;width:12px;height:12px;border-radius:50%;background:var(--warn);border:2px solid var(--card)}
 
-/* Property page */
-.cover{position:relative;height:210px;margin:0 -16px;display:flex;align-items:flex-end;padding:16px 16px 34px;color:#fff;overflow:hidden}
-.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.15),transparent 35%,rgba(0,0,0,.5))}
-/* No photo: the house drawing (scene()) stands on a strip of ground running the full width, with the text beside it. */
-.cover.drawn{background:color-mix(in srgb,var(--ty) 13%,var(--bg));color:var(--ink);padding-bottom:54px}
-.cover.drawn::after{display:none}
-.cover.drawn::before{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;background:color-mix(in srgb,var(--ty) 32%,var(--card))}
-.cvsc{position:absolute;right:14px;bottom:11px;width:150px;height:150px}
-.cover.drawn .ctext{max-width:calc(100% - 150px)}
-.cover.drawn .ctext h1{color:var(--ink);text-shadow:none}
-.cover.drawn .ctext p{color:var(--mute);opacity:1}
-.cover.drawn .cback,.cover.drawn .cphoto{background:color-mix(in srgb,var(--card) 85%,transparent);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.cback,.cphoto{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));border:0;background:rgba(0,0,0,.38);color:#fff;cursor:pointer}
-.cback{left:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
-.cphoto{right:12px;display:flex;align-items:center;gap:6px;margin:0;padding:7px 12px;border-radius:99px;font-size:12px;font-weight:600}
-.cphoto .ic{width:15px;height:15px}
-.ctext{position:relative;z-index:1;min-width:0}
-.ctext h1{margin:0;font-size:24px;line-height:1.2;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.3)}
-.ctext p{margin:2px 0 0;font-size:14px;opacity:.92}
-.herocard{position:relative;z-index:2;margin-top:-20px}
-.big2{font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:4px 0 2px}
-.herocard .bar{margin:10px 0 6px}
+/* Property page: the dark header (propHead in views.js) with Back, the address, and the figures. With a cover photo, the
+   photo runs across the top on a phone, behind Back and Change photo. */
+.hhead.pp{margin-top:0}
+.pp .pnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-12px 0 4px}
+.bk,.phb,.edb{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--topi);font:inherit;font-size:15px;cursor:pointer}
+.bk .ic{width:18px;height:18px;margin-left:-4px}.phb{gap:6px;font-size:14px}.phb .ic{width:16px;height:16px}
+.pid{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pnm{min-width:0}.hhead.pp h1{font-size:22px;font-weight:600;line-height:1.3;color:var(--topon);overflow-wrap:anywhere}
+.hhead.pp p{margin-top:2px}.hhead.pp .lab{margin-top:16px}
+.edb{flex:none;min-width:64px;min-height:36px;justify-content:center;padding:0 14px;border:1px solid color-mix(in srgb,var(--topi) 60%,transparent);border-radius:8px;color:var(--topon);font-weight:500}
+.pban{display:block;width:calc(100% + 32px);height:200px;margin:calc(-20px - env(safe-area-inset-top,0px)) -16px 0;object-fit:cover}
+.hasph .pban+.pnav{position:absolute;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));margin:0}
+.hasph .pban+.pnav>*{min-height:40px;padding:0 12px;border-radius:8px;background:rgba(10,14,20,.68);color:#fff}
+.hhead.hasph{position:relative}.pban~.pid{margin-top:16px}
+.big2{font-size:28px;font-weight:500;letter-spacing:-.01em;line-height:1.15;margin:4px 0}
+/* Figures as a list (figs() in views.js), with totals in bold. */
+.fg{margin:0 0 -8px}
+.fg>div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.fg>div:first-child{border-top:0;padding-top:4px}
+.fg dt{color:var(--mute);min-width:0}.fg dd{margin:0;text-align:right;flex:none;max-width:62%;overflow-wrap:anywhere}
+.fg .t{font-weight:600}.fg .t dt{color:var(--ink)}.fg dd .sub{display:block;font-size:13px}
+.fnote,.fg+p.sub{margin-top:16px!important}
+.catrow .bar i:not(.over){background:var(--in)}
+.bhd{display:flex;justify-content:space-between;gap:12px;font-size:15px}.bhd b{font-weight:500}
+.bb+.fg{margin-top:8px}
+.act{color:var(--acc)}
 /* Section tabs stick just below the iPhone's status bar (safe area); once they're stuck, #p1.secstuck fills the strip above
    them (main.js), so content doesn't scroll behind the clock. Elsewhere the safe area is 0, so nothing changes. */
-.secnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:6px;margin:8px -16px 8px;padding:8px 16px;background:var(--bg)}
+.secnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:6px;margin:-12px -16px 4px;padding:12px 16px 8px;background:var(--bg)}
 #p1.secstuck::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
 /* The main tabs scroll under the iPhone's status bar too: the strip behind it stays filled (it's the empty top padding
    before scrolling, and 0 high where there's no notch). */
@@ -189,32 +172,42 @@ button.r{cursor:pointer}
 /* Page header (Back, the page name, an action), stuck to the top. Pages opened on top (.screen.page) have no top
    padding; the calculators sit in the Tools tab, which does (more on iPhone, for the notch), so their bar starts that
    far up and is pinned that far up, or content scrolled through the gap above it. */
-.pagebar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;margin:0 -16px 12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg)}
+.pagebar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;margin:0 -16px 12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--top);color:var(--topon)}
 #toolbody>.pagebar{top:calc(-16px - env(safe-area-inset-top,0px));margin-top:calc(-16px - env(safe-area-inset-top,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
-.pagebar b{font-size:17px}
-.pback{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.pagebar b{font-size:17px;font-weight:600}.pagebar .edit{background:none;border-color:var(--topi);color:var(--topon)}
+.hhead.st h1{font-size:22px;font-weight:600;line-height:1.3;color:var(--topon)}.hhead.st p{margin-top:2px}
+.tgrid .card{padding-bottom:4px}
+.trow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ch+.trow{border-top:0}.trow>.ic{width:20px;height:20px;flex:none;color:var(--mute)}.trow>span{flex:1;min-width:0}.trow b{display:block;font-size:15px;font-weight:500}
+@media (hover:hover){.trow:hover b{color:var(--acc)}}
+.pback{width:44px;height:44px;margin:-3px 0 -3px -12px;flex:none;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}
 
 /* + menu */
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:-4px auto 14px}
 .sheetbox::before{display:none}
 #plusbody .ftitle{margin-bottom:12px}
-/* New property: one tile per type, side by side, each in its type's colour; picking one opens its form. The other
-   actions are rows grouped under the property type they're for, in its colour. */
-.pnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pnt button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;border:1px solid color-mix(in srgb,var(--ty) 30%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--ty) 10%,var(--card));color:var(--ink);font:inherit;text-align:center;cursor:pointer}
-.pnt .ib{width:42px;height:42px;border-radius:8px;background:var(--card);color:var(--ty)}
-.pnt b{font-size:14px;line-height:1.2}
+/* New property: one tile per type, each with its small drawn house; then the other actions, listed under the type of
+   property they're for. A panel from the bottom on phones, a dropdown under the Add button on wide screens. */
+.adh{margin:0 0 12px;font-size:16px;font-weight:600}
+.pnt{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--field);border-radius:8px;background:var(--card);overflow:hidden}
+.pnt button{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:88px;padding:16px 4px 12px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.pnt button+button{border-left:1px solid var(--line)}
+.pnt .hs{width:48px;height:auto;background:none}
+.pnt b{font-size:14px;font-weight:500;line-height:1.2}
+.adg{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-top:20px}
+.adg h3{margin:0;padding-bottom:4px;font-size:13px;font-weight:400;color:var(--mute)}
+.adg button{display:block;width:100%;min-height:44px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer}
+.pnt button:active,.adg button:active{background:var(--acc2)}
+@media (hover:hover){.pnt button:hover{background:var(--acc2)}.adg button:hover{color:var(--acc)}}
+/* Rows like the set up your rental card's: an icon, a name and a line under it. */
 .pq{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;cursor:pointer}
 .pq>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
-.pgh{display:flex;align-items:center;gap:8px;margin:20px 2px 8px;font-size:13px;font-weight:600;color:var(--mute)}
-.pgh::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--ty)}
-.ftitle+.pgh{margin-top:4px}.ftitle+.pgh::before{display:none}
 .pq{padding:10px 12px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.pq .ib{width:36px;height:36px;border-radius:8px;background:color-mix(in srgb,var(--ty) 14%,var(--card));color:var(--ty)}
+.pq .ib{width:24px;height:24px;background:none;color:var(--mute)}
 .pq b{font-size:15px}
 .pq .sub{font-size:12px}
-.pq:active,.pnt button:active{transform:scale(.985)}
-@media (hover:hover){.pq:hover,.pnt button:hover{border-color:color-mix(in srgb,var(--ty) 55%,var(--line))}}
+.pq:active{transform:scale(.985)}
+@media (hover:hover){.pq:hover{border-color:var(--acc)}}
 /* Remaining term: years and months, or the end date, boxed together with "or" between (either fills in the other). */
 .tbox{margin-top:14px;padding:2px 12px 12px;border:1px solid var(--line);border-radius:10px}
 .tbox .tbl{font-weight:600;color:var(--ink)}
@@ -225,8 +218,8 @@ button.r{cursor:pointer}
 #p1 .card{scroll-margin-top:64px}
 /* Links in the Healthy Homes card (the report review note) in the accent colour. */
 #hhcard .sub a{color:var(--acc);font-weight:600}
-/* Tax year summary button in a property's headline card. */
-.herocard .taxb{display:inline-flex;align-items:center;gap:6px;margin-top:10px}.herocard .taxb .ic{width:15px;height:15px}
+/* Tax year summary button in a property's cost card. */
+.taxb{display:inline-flex;align-items:center;gap:6px;margin-top:20px}.taxb .ic{width:15px;height:15px}
 /* Offline note on Home (signed in, no connection): cloud icon beside the text. */
 .offnote{display:flex;gap:10px;align-items:flex-start}.offnote .ic{width:18px;height:18px;flex:none;margin-top:2px;color:var(--acc)}
 /* Getting set up (onboard.js): step count, icon and title, numbered steps with the Share icon inline, and a note. */
@@ -242,12 +235,9 @@ button.r{cursor:pointer}
 .fgrid .tgrp{margin:16px 2px 0}
 /* Set up your rental (setupCard() in rental.js): rows like the + menu's, ticked green once done. */
 .setup .pq:last-child{margin-bottom:0}
-.setup .sudone{opacity:.75}.setup .sudone .ib{background:color-mix(in srgb,var(--good) 15%,var(--card));color:var(--good)}
+.setup .sudone{opacity:.75}.setup .sudone .ib{color:var(--good)}
 /* Type switch at the top of Add a property. */
-.segt{margin:8px 0 2px;gap:6px}.segt button{padding:8px 4px;font-size:14px}
 .pickp{display:flex;align-items:center;gap:12px;width:100%;padding:10px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.pickp .ph{width:48px;height:48px;border-radius:8px}
-.pickp .ph .ic{width:20px;height:20px}
 .pickp>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
 
 /* Split loans: each part in the mortgage form, and the list of parts on the Mortgage section */
@@ -257,11 +247,6 @@ button.r{cursor:pointer}
 .lparts>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .lparts>div>span:first-child{display:flex;flex-direction:column;gap:2px}
 .lparts .cr{text-align:right;font-size:13px;font-weight:600;flex:none}
-
-/* Properties search */
-.psearch{position:relative;margin:12px 0 0}
-.psearch input{width:100%;padding:11px 12px 11px 38px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;box-sizing:border-box}
-.psearch .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);width:18px;height:18px}
 
 /* Rates lookup link under the rates / annual expenses field */
 .rlink{margin-top:8px}
@@ -389,7 +374,6 @@ label.rcadd{background:var(--acc2);border-width:1.5px;font-weight:600}
 /* Cash flow page (drawCash in home.js): a card per property, best first. */
 .cfp{display:block;width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
 .cfh{display:flex;align-items:center;gap:12px}
-.cfh .ph{width:48px;height:48px;border-radius:8px}
 .cfh .info{flex:1;min-width:0;display:flex;flex-direction:column}
 .cfh .info b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cfh .num{text-align:right;display:flex;flex-direction:column}
@@ -420,15 +404,14 @@ label.rcadd{background:var(--acc2);border-width:1.5px;font-weight:600}
   .screen{padding:24px calc(24px + max(0px,(100% - 860px)/2)) 40px}
   .screen.page{padding-top:0}
   .pagebar{margin:0 -24px 16px;padding-left:24px;padding-right:24px}
-  .pagebar{padding-top:10px}
+  .pagebar{padding-top:10px;background:var(--bg);color:var(--ink)}.pagebar .edit{background:var(--card);border-color:var(--line);color:var(--ink)}
+  .hhead.st{display:block}.hhead.st h1{font-size:26px;font-weight:500;color:var(--ink)}
   #toolbody>.pagebar{top:-24px;margin-top:-24px;padding-top:34px}
   #home::before,#p0::before,#toolbody::before,#setbody::before,#p1.secstuck::before{display:none}
   .fbar,body.typing .screen .fbar{bottom:-40px}
-  /* Properties two to a row (calculators: see Desktop calculators below). */
   /* Home and Properties get a wider column (dashboard, table); other pages stay at the reading width. */
   #home,#p0{padding-left:calc(24px + max(0px,(100% - 1180px)/2));padding-right:calc(24px + max(0px,(100% - 1180px)/2))}
-  #plist{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-  .card.prop:hover,.cfp:hover{border-color:var(--acc)}
+  .cfp:hover{border-color:var(--acc)}
   /* Panels and pickers as centred dialogs instead of sliding up from the bottom. */
   .sheet{justify-content:center;align-items:center;padding:24px}
   .sheetbox{width:min(620px,100%);max-height:86vh;border-radius:14px}
@@ -454,59 +437,69 @@ label.rcadd{background:var(--acc2);border-width:1.5px;font-weight:600}
   .mo{display:grid;grid-template-columns:minmax(0,1fr) 184px;gap:24px;margin-top:16px}
   .io{order:1;grid-template-columns:1fr;margin:0}.io b{font-size:24px}
   .hrows .hr:hover,.bud:hover{background:var(--bg);box-shadow:-12px 0 var(--bg),12px 0 var(--bg)}
-  .hprops .ptwrap{margin:0 -20px -20px}.hprops .ptable{border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+  .hhead.pl{display:block;margin-bottom:16px}
+  .hhead.pl h1{float:left;font-size:26px;font-weight:500;color:var(--ink);padding:0;margin-top:20px}
+  .hhead.pl .figs{justify-content:flex-end;min-height:56px}
+  .ptabs{clear:both;flex-direction:row;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:1px solid var(--line);margin-top:16px}
+  .ptabs .tb{gap:24px;margin-bottom:-1px}
+  .ptabs .tb button{color:var(--mute)}.ptabs .tb button.on{color:var(--ink);border-color:var(--acc)}
+  .psearch{width:280px;margin-bottom:8px}
+  .psearch input{min-height:40px;background:var(--card);border-color:var(--field);color:var(--ink)}
+  .psearch input::placeholder,.psearch .ic{color:var(--mute)}
+  .hprops .ptwrap{margin:0 -20px -20px}#plist .hprops{padding:0}#plist .hprops .ptwrap{margin:0}#plist .hprops .ptable{border:0}.hprops .ptable{border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
   .hprops .ptable th:first-child,.hprops .ptable td:first-child{padding-left:20px}.hprops .ptable th:last-child,.hprops .ptable td:last-child{padding-right:20px}
-  #plist{display:block}
   .ptwrap{overflow-x:auto;margin-bottom:12px}
-  .ptable{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
-  .ptable th{text-align:left;font-size:12px;font-weight:600;color:var(--mute);padding:12px 14px;white-space:nowrap;border-bottom:1px solid var(--line);user-select:none}
+  .ptable{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:15px;font-variant-numeric:tabular-nums}
+  .ptable th{text-align:left;font-size:13px;font-weight:400;color:var(--mute);padding:14px 12px 10px;white-space:nowrap;user-select:none}
   .ptable th[data-sort]{cursor:pointer}
   .ptable th[data-sort]:hover,.ptable th.on{color:var(--acc)}
-  .ptable td{padding:11px 14px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:middle}
-  .ptable tbody tr:first-child td{border-top:0}
+  .ptable td{padding:10px 12px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+  .ptable th:first-child,.ptable td:first-child{padding-left:20px}.ptable th:last-child,.ptable td:last-child{padding-right:20px}
   .ptable .n{text-align:right}
   .ptable .mute{color:var(--mute)}
-  .ptable td .sub{display:block;font-size:12px}
-  .pt-a{display:flex;align-items:center;gap:6px}
-  .pdot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
-  .ptable tbody tr{cursor:pointer}
-  .ptable tbody tr:hover td{background:var(--acc2)}
-  .ptable .prow td:first-child{box-shadow:inset 4px 0 0 var(--ty,transparent)}
-  .ptable .pgrow td{background:var(--bg);padding:4px 14px;cursor:default}
-  .ptable .pgrow .pgrp{margin:6px 0}
-  .ptable tbody tr.pgrow:hover td{background:var(--bg)}
-  .ptable tfoot td{background:var(--bg);border-top:1px solid var(--line)}
+  .ptable td .sub{display:block;font-size:14px}
+  .pt-a{display:flex;align-items:center;gap:12px}
+  .ptable .ph{width:44px;height:44px}.ptable .hs{width:40px;height:37px}
+  .ptable td:first-child{white-space:normal}
+  .ptable .prow{cursor:pointer}
+  .ptable .prow:hover td{background:var(--bg)}.ptable .prow:hover .ph{background:var(--card)}
+  .ptable .prow:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+  .ptable .pgrow td{padding:16px 20px 10px;font-weight:600}
+  .ptable tfoot td{padding:14px 12px;border-top:2px solid var(--ink);font-weight:600}
 }
-/* Desktop property page (pgrid in views.js): cover, headline and sections in a column that stays put, content beside it.
-   On a phone the side column isn't a box of its own, so the section tabs still stick to the top while scrolling. */
-.pside{display:contents}
+/* Desktop property page: the header is a plain row under Back, then the section buttons, then cards three to a row (.dash
+   on the Overview; .psec on the other sections, two wide with the figures card, .side, at the right). */
 @media (min-width:900px){
   #p1{padding-left:calc(24px + max(0px,(100% - 1180px)/2));padding-right:calc(24px + max(0px,(100% - 1180px)/2))}
-  .pgrid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;align-items:start;padding-top:20px}
-  .pside{display:block;position:sticky;top:20px}
-  .pside .cover{margin:0;border-radius:10px;height:200px}
-  .pside .cvsc{width:116px;height:116px;bottom:18px;right:10px}
-  .pside .cover.drawn .ctext{max-width:calc(100% - 116px)}
-  .pside .cback{top:12px}
-  .pside .secnav{position:static;flex-direction:column;gap:6px;margin:12px 0 0;padding:0;background:none}
-  .pside .secnav button{justify-content:flex-start;padding:0 14px;font-size:15px}
-  .pside .secnav button em{position:static;margin-left:auto;box-shadow:none}
-  .pside .secnav button.on em{background:var(--onacc);color:var(--acc)}
-  .pside .secnav button:not(.on):hover{border-color:var(--acc);color:var(--acc)}
+  .hhead.pp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 24px;margin:0 0 16px;padding-top:12px}
+  .pp .pnav{grid-column:1/-1;margin:0 0 4px}.bk{color:var(--acc);font-weight:500}
+  .pp .pid{justify-content:flex-start;align-items:center;gap:16px}
+  .pp .ph{width:64px;height:64px;padding:0;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.pp .hs{width:54px;height:50px}
+  .pp.hasph .ph{width:120px;height:80px;cursor:pointer}
+  .hhead.pp h1{font-size:26px;font-weight:500;color:var(--ink)}
+  .pp .figs{align-items:center;gap:28px}.pp .figs b{font-size:20px}
+  .pact{display:flex;gap:8px}
+  .phb,.edb{min-height:40px;padding:0 14px;border:1px solid var(--field);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;font-weight:500;white-space:nowrap}
+  .phb:hover,.edb:hover{border-color:var(--acc);color:var(--acc)}
+  .secnav{position:static;gap:8px;margin:0 0 16px;padding:0;background:none}
+  .secnav button{flex:0 0 136px;font-size:15px}
+  .secnav button:not(.on):hover{border-color:var(--acc);color:var(--acc)}
+  .psec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+  .psec>.card{grid-column:1/3;margin:0;padding:20px}
+  .psec>.side{grid-column:3;grid-row:1}
+  .psec>.card:only-child{grid-column:1/3}
+  .psec .btns>.go{flex:0 1 auto;width:auto;min-width:160px;padding-left:20px;padding-right:20px}.psec .empty .btns{justify-content:center}
+  .psec .side .btns>.go{flex:1}
+  .dash .fbar,.psec .fbar{margin:16px -20px -20px;padding:12px 20px}
 }
-/* Desktop calculators (drawTools in tools.js). The list: tiles in groups (TGROUPS) under headings, three to a row.
+/* Not enough room for the figures beside the address: they go under it. */
+@media (min-width:900px) and (max-width:1139px){#plist .ptable th:nth-child(5),#plist .ptable td:nth-child(5){display:none}#plist .ptable th,#plist .ptable td{padding-left:8px;padding-right:8px}#plist .ptable th:first-child,#plist .ptable td:first-child{padding-left:16px}.hhead.pp{grid-template-columns:minmax(0,1fr)}.pp .figs{margin-top:12px;justify-content:flex-start}.pact{margin-left:auto}}
+/* Desktop calculators (drawTools in tools.js). The list: a card per group (TGROUPS), three to a row.
    An open calculator: the list of calculators down the left to switch between, then its name and description as the
    page title, and the inputs and the result as two cards side by side, the result staying in view. */
 @media (min-width:900px){
   #toolbody{padding-left:calc(24px + max(0px,(100% - 1180px)/2));padding-right:calc(24px + max(0px,(100% - 1180px)/2))}
-  .tgrid{grid-template-columns:1fr 1fr;gap:0 24px}
-  .tgset{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;margin-bottom:26px;align-content:start}
-  .tgset:first-child{grid-column:1/-1}
-  .tgh{display:block;grid-column:1/-1;margin:0 4px -2px}
-  .tile{padding:18px;min-height:132px;gap:6px}
-  .tile .tico{width:40px;height:40px}
-  .tile b{font-size:16px}
-  .tile .sub{font-size:13px}
+  .tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tgrid .card{margin:0;padding:20px 20px 8px}
   .tbname,.tdesc{display:none}
   .tpage{display:grid;grid-template-columns:210px minmax(0,1fr);gap:32px;align-items:start}
   .trail{display:flex;flex-direction:column;gap:2px;position:sticky;top:76px}
@@ -516,27 +509,58 @@ label.rcadd{background:var(--acc2);border-width:1.5px;font-weight:600}
   .trail button .ic{width:18px;height:18px;color:var(--mute);flex:none}
   .trail button:hover{background:var(--acc2);color:var(--acc)}
   .trail button:hover .ic{color:var(--acc)}
-  .trail button.on{background:var(--acc);color:var(--onacc)}
-  .trail button.on .ic{color:var(--onacc)}
+  .trail button.on{background:var(--acc2);color:var(--acc);font-weight:600}
+  .trail button.on .ic{color:var(--acc)}
   .thead{display:block;margin-bottom:16px}
   .thead .sub{font-size:15px}
   .tcalc.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;padding:0;border:0;background:none;box-shadow:none}
   .tcalc .tin,.tcalc .tout{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
   .tcalc .tin>.tsw:first-child{margin-top:0}
   .tcalc .tout{position:sticky;top:76px;margin-top:0}
-  .tout .tres:first-child{margin-top:0}
+  .tout .tres:first-child{margin-top:0;padding-top:0;border:0}
   .tout .tres b{font-size:32px}
   .tempty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 16px}
-  .tempty .tico{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;background:var(--acc2);color:var(--acc);margin-bottom:12px}
   .tempty b{display:block;font-size:16px}
   .tempty .sub{margin-top:4px}
 }
+/* The property form (form() in forms.js): the fields, then what they work out to. On phones, and in the edit panel, that's
+   a line in the Save bar (.fres is display:contents, so the bar sticks for the whole form); on a wide screen Add a
+   property shows it as a card beside the fields. */
+.fmain>.seg:first-child button{font-size:14px}
+.fmain .ftitle{font-size:18px;font-weight:600}
+.fres{display:contents}.fres h2,#fres{display:none}
+.fcols .fbar{margin:0 -16px -35px;border-radius:0;align-items:center;flex-wrap:nowrap}
+.sheetbox .fcols .fbar{margin:16px -16px calc(-16px - var(--sab));padding-bottom:calc(12px + var(--sab))}
+.fcols .fbar .go{flex:1 1 0;min-width:0}
+.fsum{flex:2 1 0;min-width:0;margin:0;font-size:13px;line-height:1.35;color:var(--mute)}
+.fsum b{display:block;font-size:16px;font-weight:600;color:var(--ink)}
+.fsum[hidden]{display:none}
+.fres .formerr{margin:0 0 12px}
+#setbody .setg>div+div{margin-top:12px}
 /* Desktop forms (pairUp in forms.js): label-and-field boxes two to a row; everything else spans the row. */
 @media (min-width:900px){
   .f2{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start}
-  .f2>*:not(.fld){grid-column:1/-1}
+  .f2>*:not(.fld){grid-column:1/-1}.f2>.fgrid{column-gap:16px}
   .f2 .fld>label{margin-top:12px}
   .sheetbox{width:min(760px,100%)}
+}
+@media (min-width:900px){
+  #p2,#setbody{padding-left:calc(24px + max(0px,(100% - 1180px)/2));padding-right:calc(24px + max(0px,(100% - 1180px)/2))}
+  #p2 .fcols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+  #p2 .fmain{margin:0;padding:20px}
+  #p2 .fres{display:block;position:sticky;top:16px;margin:0;padding:20px}
+  #p2 .fres h2{display:block;margin:0 0 8px;font-size:16px;font-weight:600}
+  #p2 #fres{display:block}#p2 #fres .sub{margin-top:12px}
+  #p2 .fres .formerr{margin:16px 0 0}
+  #p2 .fres .fbar{position:static;margin:16px 0 0;padding:0;border:0;background:none}
+  #p2 .fsum{display:none}
+  .setg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  #setbody .setg>div+div{margin-top:0}#setbody .card{padding:20px}#setbody .card+.card{margin-top:16px}
+  /* The Add menu drops down under the Add button. */
+  #plus{justify-content:flex-start;align-items:flex-end;padding:60px max(24px,(100% - 1180px)/2) 24px}
+  #plus .sheetbg{background:rgba(0,0,0,.2)}
+  #plusbody{width:400px;padding:20px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+  #plusbody .grab{display:none}
 }
 /* Colour theme swatches in Settings → Appearance (themeCard() in settings.js). */
 .accs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
