@@ -42,9 +42,29 @@ var SAMPLE=[
   {addr:'7 Demo Place',sub:'Hamilton East, Hamilton',price:790000,date:'2026-07-03',note:'3 bed, partly updated'},
   {addr:'22 Example Road',sub:'Claudelands, Hamilton',price:860000,date:'2026-09-21',note:'4 bed, renovated'}]}
 ];
-var KEY='nzpt.v1',isSample=true;
-function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);isSample=false;return d.props||[]}}catch(e){}return JSON.parse(JSON.stringify(SAMPLE))}
+// lastRaw is what's in localStorage as this tab last read or wrote it, so a change made by another tab shows up.
+var KEY='nzpt.v1',isSample=true,lastRaw=null;
+function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);isSample=false;lastRaw=r;return d.props||[]}}catch(e){}return JSON.parse(JSON.stringify(SAMPLE))}
+// Another tab has saved since: combine its changes with this tab's (merge.js) rather than overwriting them.
+function tabsIn(){
+  var raw,t,id=props[cur]&&props[cur].id;
+  try{raw=localStorage.getItem(KEY);if(!raw||raw===lastRaw)return false;t=JSON.parse(raw).props||[]}catch(e){return false}
+  props=isSample?t:mergeProps(lastRaw?JSON.parse(lastRaw).props:[],props,t);
+  isSample=false;lastRaw=raw;cur=Math.max(0,pidx(id));return true;
+}
 // Every property gets a lasting id the first time it is saved, so sync (sync.js) can match it across devices.
-function save(){isSample=false;props.forEach(function(p){if(!p.id)p.id=uid()});try{localStorage.setItem(KEY,JSON.stringify({props:props}))}catch(e){}if(typeof syncSoon==='function')syncSoon()}
+function save(){
+  isSample=false;props.forEach(function(p){if(!p.id)p.id=uid();taskIds(p)});tabsIn();
+  try{localStorage.setItem(KEY,JSON.stringify({props:props}));lastRaw=localStorage.getItem(KEY);saveFail(false)}catch(e){saveFail(true)}
+  syncSoon();
+}
+// The browser's storage for the app is full (or blocked), so changes aren't being kept: say so until a save works.
+function saveFail(on){
+  var e=$('savefail');if(!on){if(e)e.remove();return}
+  if(e)return;
+  e=document.createElement('div');e.id='savefail';e.setAttribute('role','alert');
+  e.innerHTML='<b>Your last change isn’t saved on this '+dev()+'.</b> The browser’s storage is full or blocked. Download a backup from Settings before closing the app, then free up some space.';
+  document.body.appendChild(e);
+}
 var props=load();
 var cur=0,newType=null,newIntent='flip',newLoan='pi',editIdx=null,editSec='details';

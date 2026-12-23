@@ -206,7 +206,8 @@ begin
   if exists (select 1 from public.shares where owner = auth.uid()) then raise exception 'Others share your properties'; end if;
   if exists (select 1 from public.shares where member = auth.uid()) then raise exception 'You already share someone''s properties'; end if;
   insert into public.shares (owner, member, email) values (o, auth.uid(), e);
-  delete from public.invites where email = e;
+  -- Their other invites go, and any they'd sent themselves: only one shared portfolio per person.
+  delete from public.invites where email = e or owner = auth.uid();
 end $$;
 create or replace function public.decline_invite(o uuid) returns void language sql security definer set search_path = '' as $$
   delete from public.invites where owner = o and email = lower(coalesce(auth.jwt() ->> 'email', ''));

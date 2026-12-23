@@ -47,9 +47,10 @@ function potView(p){
    '<button class="go" id="addcomp">Add sale</button></div>';
   return h;
 }
-// Plan vs actual for a project converted from a potential buy. p.plan keeps the original estimates.
+// Plan vs actual for a project converted from a potential buy. p.plan keeps the original estimates. Holding costs stop
+// counting once it's turned into a rental.
 function planCard(p){
-  var q=p.plan,flip=q.intent!=='rental',it=p.items||[],cm=it.length?sum(it,cmt):(p.spent||0),mo=(days(p.date)||0)/30.44;
+  var q=p.plan,flip=q.intent!=='rental',it=p.items||[],cm=it.length?sum(it,cmt):(p.spent||0),mo=p.date?Math.max(0,dd(p.date,p.fromProject||iso(new Date())))/30.44:0;
   var R=[['Purchase price',q.price||0,p.price],['Legal &amp; purchase costs',(q.legal||0)+(q.extra||0),(p.legal||0)+(p.extra||0)],['Reno (committed so far)',q.reno||0,cm],['Holding ('+mo.toFixed(1)+' of '+(q.months||0)+' months)',(q.hold||0)*(q.months||0),(p.hold||0)*mo]];
   var planCost=sum(R,function(r){return r[1]}),nowCost=(p.price||0)+(p.legal||0)+(p.extra||0)+Math.max(cm,p.budget||0)+(p.hold||0)*Math.max(q.months||0,mo),sell=q.sell||0;
   var h='<div class="card">'+hd('chart','Plan vs actual')+'<p class="sub">Your estimates from when this was a potential buy ('+(flip?'reno to sell':'buy to rent')+').</p>'+
@@ -57,7 +58,7 @@ function planCard(p){
   h+='<div class="grid">'+stat('Total cost (plan)',$$(planCost))+stat('Total cost (projected now)',$$(nowCost),nowCost>planCost?'neg':'')+(flip
     ?stat('Profit at plan',$$(q.value-planCost-sell),q.value-planCost-sell<0?'neg':'pos')+stat('Profit now, same sale price',$$(q.value-nowCost-sell),q.value-nowCost-sell<0?'neg':'pos')
     :stat('Equity after reno (plan)',$$(q.value-planCost),q.value<planCost?'neg':'pos')+stat('Equity after reno (now)',$$(q.value-nowCost),q.value<nowCost?'neg':'pos'))+'</div>';
-  return h+'<p class="sub" style="margin-top:10px">Projected now uses your reno budget or costs committed, whichever is higher, and holding for the planned months or the months held so far, whichever is longer. '+
+  return h+'<p class="sub" style="margin-top:10px">Projected now uses your reno budget or costs committed, whichever is higher, and holding for the planned months or the months held '+(p.fromProject?'until it was rented out':'so far')+', whichever is longer. '+
     (flip?'Sale price '+$$(q.value)+' and selling costs '+$$(sell)+' are from your plan. Profit is before tax: check current IRD guidance. ':'Value after reno '+$$(q.value)+' is from your plan. ')+'Estimates only.</p></div>';
 }
 var convOpen=false;
@@ -91,7 +92,7 @@ function offerCalc(p){
 function convert(i){
   if(missing($('conv')))return;
   var p=props[i],d=$('v_date').value;
-  var n={type:'project',addr:p.addr,sub:p.sub,price:num('v_price'),date:d,legal:num('v_legal'),extra:0,value:num('v_value')||num('v_price'),budget:num('v_budget'),spent:0,hold:p.hold||0,start:d,
+  var n={id:p.id,type:'project',addr:p.addr,sub:p.sub,price:num('v_price'),date:d,legal:num('v_legal'),extra:0,value:num('v_value')||num('v_price'),budget:num('v_budget'),spent:0,hold:p.hold||0,start:d,
     plan:{intent:p.intent||'flip',price:p.price,legal:p.legal,extra:p.extra,reno:p.reno,hold:p.hold,months:p.months,sell:p.sell,value:p.value,rent:p.rent,exp:p.exp,mgmt:p.mgmt,converted:iso(new Date())}};
   ['beds','land','comps'].forEach(function(k){if(p[k])n[k]=p[k]});
   // Its rates, insurance, power and other monthly costs carry over, so the project's holding cost is ready (with the loan).

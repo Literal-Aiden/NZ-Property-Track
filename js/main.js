@@ -52,7 +52,7 @@ function navTab(t){
   }else{show(t);$(t).scrollTop=0}
 }
 function banner(){drawHome();drawSettings()}
-function render(){props.forEach(syncHold);if(!isSample){save();persist()}list();current();form();banner()}
+function render(){props.forEach(syncHold);props.forEach(rentDue);if(!isSample){save();persist()}list();current();form();banner()}
 // Tapping Properties while already on it clears the filter and search, so it's back to showing everything.
 $('nav').addEventListener('click',function(e){
   var b=e.target.closest('[data-tab]');
@@ -98,7 +98,7 @@ function delProp(i){
   var p=props.splice(i,1)[0];
   if(cur>=props.length)cur=Math.max(0,props.length-1);
   editIdx=null;newType=null;resetCur();isSample=false;render();navTab('p0');
-  undoable('Deleted '+p.addr,function(){props.splice(i,0,p);cur=i;resetCur();render()},rcIds(p));
+  undoable('Deleted '+p.addr,function(){if(pidx(p.id)<0)props.splice(i,0,p);cur=pidx(p.id);resetCur();render()},rcIds(p));
 }
 function rcOf(x){return (x.rc||[]).map(function(r){return r.id})}
 $('p0').addEventListener('click',function(e){
@@ -125,7 +125,7 @@ $('p1').addEventListener('click',function(e){
   else if(x==='idel'){
     var ix=itemEdit,gone=p.items.splice(ix,1)[0];closeItem();
     if(p.items.length)syncSpent(p);else p.spent=0;isSample=false;render();
-    undoable('Deleted '+(gone.desc||'cost'),function(){p.items.splice(ix,0,gone);syncSpent(p);render()},rcOf(gone));
+    undoable('Deleted '+(gone.desc||'cost'),function(){var q=live(p);(q.items=q.items||[]).splice(ix,0,gone);syncSpent(q);render()},rcOf(gone));
   }
   else if(x==='rcopen')openRc(b.dataset.id);
   else if(x==='rcdrop'){var id=b.dataset.id,pi=pendRc.filter(function(r){return r.id===id}).length;if(pi){pendRc=pendRc.filter(function(r){return r.id!==id});rcDel([id])}else dropRc.push(id);keepIn(rcCard())}
@@ -140,10 +140,10 @@ $('p1').addEventListener('click',function(e){
   else if(x==='tlsave'){p.start=$('t_start').value;p.target=$('t_target').value;p.rates=num('t_rates');p.ins=num('t_ins');p.power=num('t_power');p.oth=num('t_oth');syncHold(p);if(p.target&&(!p.target0||($('t_rebase')&&$('t_rebase').checked)))p.target0=p.target;tlEdit=false;isSample=false;render()}
   else if(x==='tlcancel'){tlEdit=false;current()}
   else if(x==='tknew'){tlAdd=true;current();$('k_t').focus()}
-  else if(x==='tkadd'){if(missing($('k_t').closest('.card')))return;var t=$('k_t').value.trim();(p.tasks=p.tasks||[]).push({t:t,k:$('k_k').value,d:$('k_d').value,who:$('k_who').value.trim(),ok:false});tlAdd=false;isSample=false;render()}
+  else if(x==='tkadd'){if(missing($('k_t').closest('.card')))return;var t=$('k_t').value.trim();(p.tasks=p.tasks||[]).push({id:uid(),t:t,k:$('k_k').value,d:$('k_d').value,who:$('k_who').value.trim(),ok:false});tlAdd=false;isSample=false;render()}
   else if(x==='tkcancel'){tlAdd=false;current()}
   else if(x==='tk'){p.tasks[k].ok=!p.tasks[k].ok;delete p.tasks[k].auto;isSample=false;render()}
-  else if(x==='tkdel'){var tg=p.tasks.splice(k,1)[0];isSample=false;render();undoable('Deleted milestone: '+tg.t,function(){p.tasks.splice(k,0,tg);render()})}
+  else if(x==='tkdel'){var tg=p.tasks.splice(k,1)[0];isSample=false;render();undoable('Deleted milestone: '+tg.t,function(){var q=live(p);(q.tasks=q.tasks||[]).splice(k,0,tg);render()})}
   else if(x==='valedit'){valEdit=true;current();var vf=$('valf');if(vf){vf.scrollIntoView({block:'center',behavior:'smooth'});valPrev(p)}}
   else if(x==='valsave')saveVal(p);
   else if(x==='valcancel'){valEdit=false;current()}
@@ -160,6 +160,7 @@ $('p1').addEventListener('click',function(e){
   else if(x==='rentlog'){closeItem();sec='money';moneyEdit='new';moneyKind='in';edit('money')}
   else if(x==='rentchg'){rentChg=true;current();var rc=$('rentc');if(rc){rc.scrollIntoView({block:'start',behavior:'smooth'});rentNote(p)}}
   else if(x==='rentsave')saveRent(p);
+  else if(x==='rentdrop')dropRent(p);
   else if(x==='rentcancel'){rentChg=false;current()}
   else if(x==='mitem'){closeItem();moneyEdit=k;moneyKind=p.money[k].kind;edit('money')}
   // Switching a new entry between income and expense swaps the starting amount (the weekly rent) if it wasn't changed.
@@ -171,7 +172,7 @@ $('p1').addEventListener('click',function(e){
   else if(x==='mcancel'){closeItem();current()}
   else if(x==='mdel'){
     var mx=moneyEdit,g=p.money.splice(mx,1)[0];closeItem();isSample=false;render();
-    undoable('Deleted '+(g.kind==='in'?'income':'expense')+': '+g.cat,function(){p.money.splice(mx,0,g);render()},rcOf(g));
+    undoable('Deleted '+(g.kind==='in'?'income':'expense')+': '+g.cat,function(){var q=live(p);(q.money=q.money||[]).splice(mx,0,g);render()},rcOf(g));
   }
   else if(x==='mall'){moneyAll=!moneyAll;current()}
   else if(x==='mcsv')exportMoney(p);
@@ -272,7 +273,13 @@ document.addEventListener('touchend',function(e){
   var dx=e.changedTouches[0].clientX-swX,dy=e.changedTouches[0].clientY-swY;swX=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2&&Date.now()-swT<700)swipeTo(dx<0?1:-1);
 });
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+// The saved copy opens first (sw.js), so an update arrives a moment later. If the app has only just opened and nothing's
+// been started, it reloads once to show it; otherwise the update shows next time it's opened.
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  var swOld=!!navigator.serviceWorker.controller,swAt=Date.now();
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(swOld&&Date.now()-swAt<15000&&!ovs.length&&!busy()&&!undoData){swOld=false;location.reload()}});
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
 render();drawTools();show('home');
 // Crossing the desktop width redraws Home and Properties (dashboard and table on wide screens, cards on a phone).
 if(window.matchMedia){var wq=matchMedia('(min-width:900px)'),wr=function(){list();drawHome()};if(wq.addEventListener)wq.addEventListener('change',wr);else if(wq.addListener)wq.addListener(wr)}

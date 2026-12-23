@@ -16,21 +16,22 @@ function teamCheck(){
     if(!was){
       // First sync on this version, or a first sign-in. Already in a shared portfolio: this device's properties are
       // the person's own, so send them to their own account first, then show the shared one.
-      if(t.space!==auth.uid)return toOwn().then(function(){sync={uid:auth.uid,space:t.space,sent:{},replace:true,team:t};jset(SKEY,sync)});
+      if(t.space!==auth.uid)return toOwn().then(function(){sync={uid:auth.uid,space:t.space,sent:{},replace:true,team:t};jset(SYKEY,sync)});
       sync.space=t.space;
     }else if(was!==t.space){
       // Joined, left, or removed: start this portfolio's sync afresh and swap what's on screen when it arrives.
       var fromOwn=was===auth.uid;
-      return (fromOwn?toOwn():Promise.resolve()).then(function(){sync={uid:auth.uid,space:t.space,sent:{},replace:true,team:t};jset(SKEY,sync);drawTeam()});
+      return (fromOwn?toOwn():Promise.resolve()).then(function(){sync={uid:auth.uid,space:t.space,sent:{},replace:true,team:t};jset(SYKEY,sync);drawTeam()});
     }
-    sync.team=t;jset(SKEY,sync);drawTeam();invNote();
+    sync.team=t;jset(SYKEY,sync);drawTeam();invNote();
   });
 }
-// Before leaving your own portfolio: anything changed here and not yet sent goes to your own account.
+// Before leaving your own portfolio: anything changed here and not yet sent goes to your own account. If it can't be
+// sent, this fails and the portfolio isn't switched (it tries again next sync), so nothing is lost.
 function toOwn(){
-  if(isSample)return Promise.resolve();
-  var keep=sync.space;sync.space=auth.uid;
-  return Promise.resolve().then(push).catch(function(){}).then(function(){sync.space=keep});
+  if(isSample||sync.replace)return Promise.resolve();
+  var st=sync,keep=st.space;st.space=auth.uid;
+  return swap(3).then(function(){st.space=keep;if(pullHeld||outgoing().length)throw {status:1,msg:'Your own changes need to be sent first. Close anything you’re editing'}},function(e){st.space=keep;throw e});
 }
 // Settings card, shown when signed in.
 function teamCard(){
@@ -88,16 +89,18 @@ function teamAct(k,o){
   if(k==='join'){
     teamBusy=true;drawTeam();
     // Send this device's own changes first, so nothing is left behind when the shared properties replace them.
-    fresh().then(toOwn).then(function(){return sbFetch('/rest/v1/rpc/accept_invite',{m:'POST',b:{o:o}})}).then(function(){teamBusy=false;teamJoin=null;syncNow()},teamErr);
+    locked(function(){return fresh().then(toOwn).then(function(){return sbFetch('/rest/v1/rpc/accept_invite',{m:'POST',b:{o:o}})})}).then(function(){teamBusy=false;teamJoin=null;syncNow()},teamErr);
     return;
   }
   // Two-tap actions: Leave, Remove a member, Cancel an invite.
   if(teamArm!==k){teamArm=k;clearTimeout(teamArmT);teamArmT=setTimeout(function(){teamArm=null;drawTeam()},4000);drawTeam();return}
   teamArm=null;clearTimeout(teamArmT);
-  var req=k==='leave'?sbFetch('/rest/v1/shares?member=eq.'+auth.uid,{m:'DELETE'})
-    :k.indexOf('rm:')===0?sbFetch('/rest/v1/shares?member=eq.'+k.slice(3),{m:'DELETE'})
-    :sbFetch('/rest/v1/invites?email=eq.'+encodeURIComponent(k.slice(3)),{m:'DELETE'});
-  fresh().then(function(){return req}).then(syncNow,teamErr);
+  var path=k==='leave'?'shares?member=eq.'+auth.uid:k.indexOf('rm:')===0?'shares?member=eq.'+k.slice(3):'invites?email=eq.'+encodeURIComponent(k.slice(3));
+  locked(function(){
+    // Leaving: send any last changes to the shared properties first (unless they're refused, e.g. already removed).
+    return fresh().then(function(){if(k==='leave')return swap(3).catch(function(e){if(e.status===0)throw e})})
+      .then(function(){return sbFetch('/rest/v1/'+path,{m:'DELETE'})});
+  }).then(syncNow,teamErr);
 }
 $('setbody').addEventListener('click',function(e){var b=e.target.closest('#team [data-tm]');if(b&&!b.disabled)teamAct(b.dataset.tm,b.dataset.o)});
 $('setbody').addEventListener('input',function(e){if(e.target.id==='tminv'){teamInv=e.target.value;if(teamMsg){teamMsg='';}}});
@@ -113,5 +116,5 @@ document.addEventListener('click',function(e){var a=e.target.closest('[data-x="i
 function byLine(p){
   var b=shared()&&p&&p.id&&sync.by&&sync.by[p.id];if(!b)return '';
   var me=b.e===auth.email;
-  return '<p class="sub byl">Last changed by '+(me?'you':esc(b.e))+' · '+fmtD(b.t.slice(0,10))+'</p>';
+  return '<p class="sub byl">Last changed by '+(me?'you':esc(b.e))+' · '+fmtD(iso(new Date(b.t)))+'</p>';
 }

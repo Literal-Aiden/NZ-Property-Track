@@ -2,8 +2,16 @@
 // portfolio's total value and equity on Home. Small step line charts in plain SVG and HTML, no library: a value
 // holds until the next update, so the line steps rather than slopes.
 
-// Loan balance history, kept like p.vals for the value: {d, v}, one per day, added when the loan total changes.
-function noteLoan(p){var t=iso(new Date()),h=p.loans||[],v=p.loan||0,l=h[h.length-1];if(l&&l.v===v)return;p.loans=h.filter(function(x){return x.d!==t}).concat([{d:t,v:v}])}
+// Loan balance history, kept like p.vals for the value: {d, v, ps}, one per day, added when the loan total changes. ps is
+// the parts as they were (amount, rate, type, and term), so the history and past interest stay right once the loan is paid
+// off or split differently. Saving the same total again (say a new rate) updates the latest entry's parts.
+function loanPs(p){return parts(p).map(function(x){return {loan:x.loan,rate:x.rate||0,ltype:x.ltype||'pi',term:x.term||30}})}
+function keepLoan(p){var h=p.loans,l=h&&h[h.length-1];if(l&&!l.ps&&p.loan)l.ps=loanPs(p)}
+function noteLoan(p){
+  var t=iso(new Date()),h=p.loans||[],v=p.loan||0,l=h[h.length-1],e={d:t,v:v};if(v)e.ps=loanPs(p);
+  if(l&&l.v===v){if(v)l.ps=e.ps;return}
+  p.loans=h.filter(function(x){return x.d!==t}).concat([e]);
+}
 // A property's value points: the purchase price on the purchase date, then each update, sorted and one per day.
 // A value with no history yet (older data) counts from when it was last updated, else today.
 function valPts(p){
@@ -19,19 +27,23 @@ function at(pts,d){var v=null;pts.forEach(function(x){if(x.d<=d)v=x.v});return v
 // (each part's share of that balance), until the next recorded balance; interest-only parts stay level. Before the
 // first recorded balance, P&I parts are worked back (higher, by the repayments since). All an estimate: the bank's
 // statement has the real figure.
-function loanAt(p,d){var ps=parts(p);return ps.length?sum(ps,function(x){return partAt(p,x,d)}):(p.loan||0)}
-// One loan part's balance on a date, as above.
-function partAt(p,x,d){
+function loanAt(p,d){return sum(partsAt(p,d),function(x){return x.bal})}
+// Each loan part's balance and rate on a date, as above: [{bal, rate}].
+function partsAt(p,d){
   var h=p.loans&&p.loans.length?p.loans:[{d:iso(new Date()),v:p.loan||0}],e=h[0];
   h.forEach(function(y){if(y.d<=d)e=y});
-  var tot=sum(parts(p),function(y){return y.loan}),b=tot?e.v*x.loan/tot:0,m=(new Date(d+'T00:00')-new Date(e.d+'T00:00'))/864e5/30.4375;
-  if(!m||x.ltype==='io')return b;
-  // paid() is proportional to the starting balance, so working back is a division by what's left of $1.
-  return m>0?paid(b,x.rate||0,x.term||30,m):b/(paid(1,x.rate||0,(x.term||30)-m/12,-m)||1);
+  var ps=e.ps||parts(p),tot=sum(ps,function(y){return y.loan}),m=(new Date(d+'T00:00')-new Date(e.d+'T00:00'))/864e5/30.4375;
+  if(!tot)return e.v?[{bal:e.v,rate:0}]:[];
+  return ps.map(function(x){
+    var b=e.v*x.loan/tot;
+    // paid() is proportional to the starting balance, so working back is a division by what's left of $1.
+    if(m&&x.ltype!=='io')b=m>0?paid(b,x.rate||0,x.term||30,m):b/(paid(1,x.rate||0,(x.term||30)-m/12,-m)||1);
+    return {bal:b,rate:x.rate||0};
+  });
 }
 // What's left of a P&I loan of b after m months of repayments (rate %, term in years).
 function paid(b,rate,term,m){var r=rate/1200,n=term*12;if(!r)return Math.max(0,b-b/n*m);var g=Math.pow(1+r,m);return Math.max(0,b*g-pmt(b,rate,term)*(g-1)/r)}
-function hasPI(p){return parts(p).some(function(x){return x.ltype!=='io'})}
+function hasPI(p){return parts(p).concat((p.loans||[]).reduce(function(a,y){return a.concat(y.ps||[])},[])).some(function(x){return x.ltype!=='io'})}
 // Monthly dates from d up to today, so a paid-down loan slopes smoothly.
 function monthly(d){var a=[],t=iso(new Date());for(var i=1,x=addMonths(d,1);x<t&&i<600;x=addMonths(d,++i))a.push(x);return a}
 function shortMoney(n){var a=Math.abs(n),s=n<0?'−$':'$';return a>=1e6?s+(a/1e6).toFixed(2).replace(/\.?0+$/,'')+'m':s+Math.round(a/1000)+'k'}
