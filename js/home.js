@@ -1,42 +1,38 @@
-// Home (the landing page): portfolio headline, quick actions, what needs attention and recent activity.
+// Home (the landing page): the portfolio figures, then the cards from planner.js, recent activity, value over time and (on a computer) a properties table.
 // Also the + menu, which adds a property or jumps straight to the form for rent, a reno cost or a milestone.
 function short(n){var a=Math.abs(n),s=n<0?'−$':'$';return a>=1e6?s+(a/1e6).toFixed(2).replace(/\.?0+$/,'')+'m':a>=1e4?s+Math.round(a/1e3)+'k':$$(n)}
-var ATT_IC={loan:'percent',costs:'dollar',tl:'clock',ten:'users'};
 
 function drawHome(){
-  var own=props.filter(function(p){return p.type!=='potential'}),h='<h1 class="ptitle">Your portfolio</h1>';
-  if(isSample)h+='<div class="note">You’re looking at sample properties. <a href="#" id="fresh">Start fresh</a> when you’re ready to add your own.</div>';
-  // Signed in and offline: say changes are safe and will sync later (redrawn when the connection drops or returns).
-  if(auth&&!navigator.onLine)h+='<div class="note offnote">'+ic('cloud')+'<span>You’re offline. Changes are saved on this '+dev()+' and will sync when you’re back online.</span></div>';
-  if(auth)h+=invNoteHtml();
-  // On a wide screen these blocks sit in a dashboard grid (layout.css), with two extra cards; on a phone they stack as before.
-  h+='<div class="dash"><div class="dhero">';
+  var own=props.filter(function(p){return p.type!=='potential'}),h='',w=wide(),n='';
+  // Notes: sample data, offline (changes are safe and sync later; redrawn when the connection drops or returns), and an invite.
+  if(isSample)n+='<div class="note">You’re looking at sample properties. <a href="#" id="fresh">Start fresh</a> when you’re ready to add your own.</div>';
+  if(auth&&!navigator.onLine)n+='<div class="note offnote">'+ic('cloud')+'<span>You’re offline. Changes are saved on this '+dev()+' and will sync when you’re back online.</span></div>';
+  if(auth)n+=invNoteHtml();
   if(own.length){
     // Equity, value, lending and LVR only count properties with a value, so one entered with just its loan doesn't skew them.
     var wv=own.filter(function(p){return p.value}),nv=own.length-wv.length;
-    var val=sum(wv,function(p){return p.value}),debt=sum(wv,function(p){return p.loan}),cf=sum(own,cashFlow),hasProj=own.some(function(p){return p.type==='project'});
-    h+='<div class="card hero"><div class="lab">'+(wv.length?'Equity across '+wv.length+' propert'+(wv.length===1?'y':'ies')+(nv?' (plus '+nv+' without a value yet)':''):'Equity')+'</div>'+
-      (wv.length?'<div class="big">'+$$(val-debt)+'</div>':'<div class="big" style="font-size:22px">Add an estimated value</div><p style="margin:-6px 0 12px;opacity:.9">Use Update value on a property to see your equity and LVR.</p>')+
-      (wv.length?'<div class="row3"><div><b>'+short(val)+'</b><span>Value</span></div><div><b>'+short(debt)+'</b><span>Lending</span></div><div><b>'+(val?Math.round(debt/val*100)+'%':'–')+'</b><span>LVR</span></div></div>':'')+
-      '<button class="chipline" data-x="cf">'+ic('trend')+'<span><b>'+(cf<0?'−':'+')+$$(Math.abs(cf))+'</b> a month cash flow'+(cf<0&&hasProj?', including reno holding costs':'')+'</span><i class="chev">›</i></button></div>';
-  }else h+='<div class="card hero"><div class="lab">Welcome</div><div class="big" style="font-size:26px">Add your first property</div><p style="margin:0 0 14px;opacity:.9">Track rentals, renovation projects and properties you’re thinking of buying.</p><button class="herobtn" data-x="hadd">Add a property</button></div>';
-  h+='</div>'+(wide()&&own.length?'<div class="dcf">'+cfMini()+'</div>':'')+'<div class="dqa">';
-  h+='<h2 class="hh2">Quick actions</h2><div class="qa">'+
-    '<button data-q="rent"><span class="ib">'+ic('dollar')+'</span>Log rent</button>'+
-    '<button data-q="cost"><span class="ib">'+ic('tool')+'</span>Reno cost</button>'+
-    '<button data-q="ms"><span class="ib">'+ic('clock')+'</span>Milestone</button>'+
-    '<button data-x="hdeal"><span class="ib">'+ic('check')+'</span>Deal check</button></div>';
-  h+='</div><div class="datt">';
-  var att='',n=0,l=lastBackup(),bd=l?days(l):null;
-  props.forEach(function(p,i){alerts(p).forEach(function(a){n++;att+='<button class="att2" data-x="att" data-i="'+i+'" data-sec="'+a.sec+'"><span class="ib">'+ic(ATT_IC[a.sec]||'alert')+'</span><span class="tx"><b>'+esc(a.t)+'</b><span class="sub">'+esc(p.addr)+'</span></span><i class="chev">›</i></button>'})});
-  if(!isSample&&props.length&&(bd===null||bd>30)){n++;att+='<button class="att2" data-x="tobk"><span class="ib">'+ic('save')+'</span><span class="tx"><b>'+(l?'Last backup '+bd+' days ago':'Not backed up yet')+'</b><span class="sub">Settings → Backup</span></span><i class="chev">›</i></button>'}
-  if(n)h+='<h2 class="hh2">Needs attention <span class="sub">· '+n+'</span></h2><div class="card">'+att+'</div>';
-  h+='</div><div class="dact">';
-  var act=activity();
-  if(act.length)h+='<h2 class="hh2">Recent activity</h2><div class="card list">'+act.map(function(a){return '<button class="r" data-x="act" data-i="'+a.i+'" data-sec="'+a.sec+'"><span>'+esc(a.t)+' · '+esc(a.addr)+'</span><b class="'+(a.amt>0?'pos':'')+'">'+(a.amt>0?'+':'−')+$$(Math.abs(a.amt))+'</b></button>'}).join('')+'</div>';
-  h+='</div><div class="dhist">'+portHist()+'</div>'+(wide()&&props.length?'<div class="dprops">'+homeProps()+'</div>':'')+'</div>';
-  $('home').innerHTML=h+iosHint();
-  $('setdot').hidden=isSample||!props.length||(bd!==null&&bd<=30);
+    var val=sum(wv,function(p){return p.value}),debt=sum(wv,function(p){return p.loan}),cf=sum(own,cashFlow),m=w?$$:short;
+    var eq='Equity across '+wv.length+' propert'+(wv.length===1?'y':'ies')+(nv?' (plus '+nv+' without a value yet)':'');
+    var f=function(a,b,x){return x?'<button data-x="'+x+'"><span>'+a+'</span><b>'+b+' <i class="chev">›</i></b></button>':'<div><span>'+a+'</span><b>'+b+'</b></div>'};
+    var fs=(wv.length?f('Value',m(val))+f('Lending',m(debt))+f('LVR',Math.round(debt/val*100)+'%'):'')+f('Cash flow a month',(cf<0?'−':'+')+$$(Math.abs(cf)),'cf');
+    h='<div class="hhead"><div><h1>'+(w?'Your portfolio':wv.length?eq:'Your portfolio')+'</h1>'+
+      (w?(nv?'<p class="sub">'+nv+' propert'+(nv===1?'y has':'ies have')+' no value yet, so '+(nv===1?'it isn’t':'they aren’t')+' in the equity figure</p>':''):wv.length?'<div class="big">'+$$(val-debt)+'</div>':'<div class="big sm">Add an estimated value</div><p>Use Update value on a property to see your equity and LVR.</p>')+
+      '</div><div class="figs">'+(w&&wv.length?f('Equity',$$(val-debt)):'')+fs+'</div></div>';
+  }else h='<div class="hhead wel"><div><h1>Your portfolio</h1><div class="big sm">Add your first property</div><p>Track rentals, renovation projects, and properties you’re thinking of buying.</p><button class="herobtn" data-x="hadd">Add a property</button></div></div>';
+  // The cards (planner.js). On a wide screen they sit three to a row, filling each row; on a phone they stack.
+  var act=activity(),rec=act.length?'<section class="card">'+cardH('Recent activity')+'<div class="hrows">'+act.map(function(a){return '<button class="hr" data-x="act" data-i="'+a.i+'" data-sec="'+a.sec+'"><span>'+esc(a.t)+'<small>'+esc(a.addr)+', '+dm(a.d)+'</small></span><b class="'+(a.amt>0?'pos':'')+'">'+(a.amt>0?'+':'−')+$$(Math.abs(a.amt))+'</b></button>'}).join('')+'</div></section>':'';
+  var mo=moneyHome(),td=todoCard(),ga=gaugeCard(),bu=budCard(),pl=planCard2(),S;
+  if(w){
+    S=[bu,td,ga,rec].filter(Boolean);
+    if(mo&&S.length)mo+=S.shift();else mo=mo.replace('card w2','card w3');
+    var k=S.length%3;
+    if(k===1)S[S.length-1]=S[S.length-1].replace('class="card','class="card w3');
+    if(k===2)S[S.length-1]=S[S.length-1].replace('class="card','class="card w2');
+    S=pl+mo+S.join('');
+  }else S=pl+td+mo+ga+bu+rec;
+  $('home').innerHTML=h+n+'<div class="dash">'+S+portHist()+(w&&props.length?homeProps():'')+'</div>'+iosHint();
+  moneyPick(null);fillThumbs();
+  var l=lastBackup(),bd=l?days(l):null;$('setdot').hidden=isSample||!props.length||(bd!==null&&bd<=30);
 }
 // The latest dated rent, expenses and reno costs across all properties.
 function activity(){
@@ -49,7 +45,6 @@ function activity(){
   return a.sort(function(x,y){return y.d.localeCompare(x.d)}).slice(0,5);
 }
 $('home').addEventListener('click',function(e){
-  var q=e.target.closest('[data-q]');if(q){quick(q.dataset.q);return}
   var r=e.target.closest('.prow');if(r){openProp(+r.dataset.i);return}
   var b=e.target.closest('[data-x]');if(!b)return;var x=b.dataset.x;
   if(x==='att'||x==='act')openProp(+b.dataset.i,b.dataset.sec);
@@ -57,7 +52,6 @@ $('home').addEventListener('click',function(e){
   if(x==='toprops')navTab('p0');
   if(x==='tobk')navTab('setbody');
   if(x==='cf')openCash();
-  if(x==='hdeal')openTool('deal');
   if(x==='hadd')openPlus();
   if(x==='ioshint'){try{localStorage.setItem('nzpt.ioshint','1')}catch(err){}drawHome()}
 });
@@ -72,17 +66,16 @@ var QUICK={
 // The + menu's actions, grouped under the property type they're for (coloured by type): [quick action, icon, name, hint].
 // No quick action means the deal check calculator.
 var PLUS=[
-  ['rental','Rentals',[['rent','dollar','Rent received','Weekly or one payment'],['exp','receipt','Expense','Rates, insurance, and repairs']]],
-  ['project','Reno projects',[['cost','tool','Reno cost','With receipt photos'],['ms','clock','Milestone','Trades, consents, and inspections'],['pics','camera','Progress photos','Before, during, and after']]],
-  ['potential','Thinking of buying',[[null,'calc','Quick deal check','Is it worth an offer?']]]];
+  ['Rentals',[['rent','Rent received'],['exp','Expense']]],
+  ['Reno projects',[['cost','Reno cost'],['ms','Milestone'],['pics','Progress photos']]]];
 function openPlus(){drawPlus();$('plus').hidden=false;$('plusbody').scrollTop=0;ovOpen('plus')}
 function closePlusNow(){$('plus').hidden=true}
 function drawPlus(k){
   var h;
-  if(!k)h='<b class="ftitle">Add</b><div class="pgh">New property</div><div class="pnt">'+
-    NEWT.map(function(t){return '<button class="ty-'+t[0]+'" data-nt="'+t[0]+'"><span class="ib">'+ic(t[1])+'</span><b>'+t[2]+'</b></button>'}).join('')+'</div>'+
-    PLUS.map(function(g){return '<div class="ty-'+g[0]+'"><div class="pgh">'+g[1]+'</div>'+g[2].map(function(a){
-      return '<button class="pq" '+(a[0]?'data-q="'+a[0]+'"':'data-x="pdeal"')+'><span class="ib">'+ic(a[1])+'</span><span><b>'+a[2]+'</b><span class="sub">'+a[3]+'</span></span><i class="chev">›</i></button>'}).join('')+'</div>'}).join('');
+  if(!k)h='<h2 class="adh">New property</h2><div class="pnt">'+
+    NEWT.map(function(t){return '<button data-nt="'+t[0]+'">'+house(t[0])+'<b>'+t[1]+'</b></button>'}).join('')+'</div>'+
+    '<div class="adg">'+PLUS.map(function(g){return '<div><h3>'+g[0]+'</h3>'+g[1].map(function(a){return '<button data-q="'+a[0]+'">'+a[1]+'</button>'}).join('')+'</div>'}).join('')+'</div>'+
+    '<button class="go ghost" data-x="pdeal">Quick deal check</button>';
   else{
     var q=QUICK[k],ids=props.map(function(p,i){return i}).filter(function(i){return q.f(props[i])});
     h='<button class="back" data-x="phome">‹ Back</button><b class="ftitle">'+(ids.length?q.t:q.none)+'</b>'+
@@ -120,7 +113,7 @@ $('plusbody').addEventListener('click',function(e){
   if(b.dataset.x==='pdeal')openTool('deal');
 });
 
-// Cash flow page (from the portfolio card on Home): each owned property's monthly money in and out, best first.
+// Cash flow page (from Cash flow a month at the top of Home): each owned property's monthly money in and out, best first.
 // Rentals: rent less expenses and mortgage repayments. Projects: their holding cost (or repayments if none is set).
 function cfParts(p){
   if(p.type==='rental'){var r=(p.rent||0)*52/12,e=(p.exp||0)/12,f=mgmtFee(p)/12,m=loanPay(p);return {net:cashFlow(p),rows:[['Rent',r],['Expenses',-e]].concat(f?[['Management',-f]]:[],[['Mortgage',-m]])}}
@@ -140,7 +133,7 @@ function drawCash(){
   h+=own.map(function(o){
     var p=o.p,n=o.c.net,w=Math.round(Math.abs(n)/top*100);
     return '<button class="card cfp" data-i="'+o.i+'"><div class="cfh">'+thumb(p)+'<span class="info"><b>'+esc(p.addr)+'</b><span class="sub">'+TYPE[p.type][0]+(p.type==='project'&&!p.done?' · until it’s sold or rented':'')+'</span></span>'+
-      (Math.abs(n)<0.5?'<span class="num"><b>$0</b><span>a month</span></span></div><p class="sub" style="margin-top:8px">No loan or holding costs entered. Add rates and insurance in Timeline &amp; progress → Edit dates &amp; costs.</p></button>':
+      (Math.abs(n)<0.5?'<span class="num"><b>$0</b><span>a month</span></span></div><p class="sub" style="margin-top:8px">No loan or holding costs entered. Add rates and insurance in Timeline → Edit dates &amp; costs.</p></button>':
       '<span class="num"><b class="'+(n<0?'neg':'pos')+'">'+sgn(n)+'</b><span>a month</span></span></div>'+
       '<div class="bar"><i class="'+(n<0?'over':'')+'" style="width:'+w+'%"></i></div>'+
       '<p class="sub">'+o.c.rows.filter(function(r){return r[1]}).map(function(r){return r[0]+' '+sgn(r[1])}).join(' · ')+'</p></button>');
@@ -152,16 +145,8 @@ function drawCash(){
 // Drawn fresh each time it shows (show() in main.js), so it's up to date after visiting a property.
 function openCash(){openPage('p3')}
 $('p3').addEventListener('click',function(e){var b=e.target.closest('.cfp');if(b)openProp(+b.dataset.i)});
-// Dashboard cards (wide screens only). Cash flow by property: the five biggest either way, linking to the full page.
-function cfMini(){
-  var o=props.map(function(p,i){return {p:p,i:i,n:cashFlow(p)}}).filter(function(x){return x.p.type!=='potential'});
-  o.sort(function(a,b){return Math.abs(b.n)-Math.abs(a.n)});
-  return '<div class="card list">'+hd('trend','Cash flow by property')+o.slice(0,5).map(function(x){
-    return '<button class="r" data-x="cfp" data-i="'+x.i+'"><span>'+esc(x.p.addr)+'</span>'+(Math.abs(x.n)<0.5?'<b class="mute">Not entered</b>':'<b class="'+(x.n<0?'neg':'pos')+'">'+sgn(x.n)+'</b>')+'</button>'}).join('')+
-    '<button class="edit" data-x="cf" style="margin-top:10px">Full breakdown ›</button></div>';
-}
 // Your properties: a compact table, one row each, linking to the full Properties table.
 function homeProps(){
-  return '<h2 class="hh2">Your properties <button class="edit" data-x="toprops" style="margin-left:8px">See all ›</button></h2>'+
-    ptable(props.map(function(p,i){return i}),['addr','type','value','equity','cf','refix'],false);
+  return '<section class="card w3 hprops">'+cardH('Properties','<button class="lk" data-x="toprops">See all</button>')+
+    ptable(props.map(function(p,i){return i}),['addr','value','loan','equity','cf','refix'],false)+'</section>';
 }

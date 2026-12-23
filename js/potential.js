@@ -20,16 +20,13 @@ function holdCalc(){
 var SHOW_COMPS=false;
 function potView(p){
   var flip=p.intent!=='rental',d=deal(p);
-  // The address, plan and headline number are in the page's cover and headline card, above this.
-  var h='<div class="card">'+hd('chart','Deal estimates')+(p.beds||p.land?'<p class="sub" style="margin-top:4px">'+[p.beds?p.beds+' bed':'',p.land?p.land+' m² land':''].filter(Boolean).join(' · ')+'</p>':'');
-  h+='<div class="grid">'+(flip
-    ?stat('Asking / offer price',$$(p.price))+stat('Est. sale price',$$(p.value))+stat('Est. profit',$$(d.prof),d.prof<0?'neg':'pos')+stat('Return on costs',pct(d.roc),d.prof<0?'neg':'')
-    :stat('Total cost in',$$(d.cost))+stat('Est. value after reno',$$(p.value))+stat('Equity after reno',$$(p.value-d.cost),p.value<d.cost?'neg':'pos')+stat('Gross / net yield on cost',d.cost?(d.ann/d.cost*100).toFixed(1)+'% / '+(d.net/d.cost*100).toFixed(1)+'%':'–')+stat('Weekly rent',$$(p.rent||0))+stat('Net annual income',$$(d.net),d.net<0?'neg':''))+'</div>';
-  var lines=[['Purchase price',p.price],['Legal &amp; other purchase costs',(p.legal||0)+(p.extra||0)],['Renovation',p.reno||0],['Holding ('+(p.months||0)+' mo × '+$$(p.hold||0)+')',d.hold]];
+  // The address, plan, and headline figures are in the page's header, above this.
+  var h='<div class="card">'+cardH('If you buy it',p.beds||p.land?'<span class="sub">'+[p.beds?p.beds+' bed':'',p.land?p.land+' m² land':''].filter(Boolean).join(', ')+'</span>':'');
   // Selling costs are optional (the agent fees may not be known yet), so say so rather than showing $0.
-  if(flip)lines.push(['Selling costs',p.sell||null]);
-  h+='<div class="lines">'+lines.map(function(l){return '<div><span>'+l[0]+'</span><b>'+(l[1]===null?'Not added yet':$$(l[1]))+'</b></div>'}).join('')+'<div class="tot"><span>Total cost</span><b>'+$$(flip?d.all:d.cost)+'</b></div></div>';
-  h+='<p class="sub" style="margin-top:10px">'+(flip?(p.sell?'':'Profit doesn’t allow for selling costs yet, so it will be lower once agent fees are added (Tools has a Selling costs calculator). ')+'Estimates only. Profit is before tax: check current IRD guidance on tax for property bought to sell.':'Estimates only. Yield is on total cost in, not the asking price.'+(d.fee?' Net income allows for a '+p.mgmt+'% management fee ('+$$(d.fee)+' a year).':''))+'</p>'+convBlock()+'</div>';
+  h+=figs([['Asking / offer price',$$(p.price)],['Legal and other purchase costs',$$((p.legal||0)+(p.extra||0))],['Reno',$$(p.reno||0)],['Holding, '+(p.months||0)+' month'+(p.months===1?'':'s')+' at '+$$(p.hold||0),$$(d.hold)],flip?['Selling costs',p.sell?$$(p.sell):'Not added yet']:null,['Total cost'+(flip?'':' in'),$$(flip?d.all:d.cost),'t']].concat(flip?[
+    ['Est. sale price',$$(p.value)],['Est. profit, before tax',(d.prof<0?'−':'')+$$(Math.abs(d.prof)),d.prof<0?'t neg':'t pos']]:[
+    ['Est. value after reno',$$(p.value)],['Equity after reno',(p.value<d.cost?'−':'')+$$(Math.abs(p.value-d.cost)),p.value<d.cost?'t neg':'t pos'],['Rent a year',$$(d.ann)],['Net income a year',(d.net<0?'−':'')+$$(Math.abs(d.net)),d.net<0?'neg':''],['Net yield on total cost',d.cost?(d.net/d.cost*100).toFixed(1)+'%':'–']]));
+  h+='<p class="sub" style="margin-top:10px">'+(flip?(p.sell?'':'Profit doesn’t allow for selling costs yet, so it will be lower once agent fees are added (Tools has a Selling costs calculator). ')+'Estimates only. Profit is before tax: check current IRD guidance on tax for property bought to sell.':'Estimates only. Yield is on total cost in, not the asking price.'+(d.fee?' Net income allows for a management fee of '+p.mgmt+'% ('+$$(d.fee)+' a year).':''))+'</p>'+convBlock()+'</div>';
   h+=offerCard(p);
   if(!SHOW_COMPS)return h;
   var c=p.comps||[];
@@ -53,7 +50,7 @@ function planCard(p){
   var q=p.plan,flip=q.intent!=='rental',it=p.items||[],cm=it.length?sum(it,cmt):(p.spent||0),mo=p.date?Math.max(0,dd(p.date,p.fromProject||iso(new Date())))/30.44:0;
   var R=[['Purchase price',q.price||0,p.price],['Legal &amp; purchase costs',(q.legal||0)+(q.extra||0),(p.legal||0)+(p.extra||0)],['Reno (committed so far)',q.reno||0,cm],['Holding ('+mo.toFixed(1)+' of '+(q.months||0)+' months)',(q.hold||0)*(q.months||0),(p.hold||0)*mo]];
   var planCost=sum(R,function(r){return r[1]}),nowCost=(p.price||0)+(p.legal||0)+(p.extra||0)+Math.max(cm,p.budget||0)+(p.hold||0)*Math.max(q.months||0,mo),sell=q.sell||0;
-  var h='<div class="card">'+hd('chart','Plan vs actual')+'<p class="sub">Your estimates from when this was a potential buy ('+(flip?'reno to sell':'buy to rent')+').</p>'+
+  var h='<div class="card w3">'+cardH('Plan vs actual')+'<p class="sub">Your estimates from when this was a potential buy ('+(flip?'reno to sell':'buy to rent')+').</p>'+
     '<div class="vs"><div class="hd"><span></span><span>Plan</span><span>Actual</span></div>'+R.map(function(r){return '<div><span>'+r[0]+'</span><span>'+$$(r[1])+'</span><span class="'+(r[2]>r[1]?'neg':'')+'">'+$$(r[2])+'</span></div>'}).join('')+'</div>';
   h+='<div class="grid">'+stat('Total cost (plan)',$$(planCost))+stat('Total cost (projected now)',$$(nowCost),nowCost>planCost?'neg':'')+(flip
     ?stat('Profit at plan',$$(q.value-planCost-sell),q.value-planCost-sell<0?'neg':'pos')+stat('Profit now, same sale price',$$(q.value-nowCost-sell),q.value-nowCost-sell<0?'neg':'pos')
@@ -76,7 +73,7 @@ function convBlock(){
 // keeping every other estimate as entered. The target is saved on the property as p.tgt (and p.tgtT: gross or net).
 function offerCard(p){
   var flip=p.intent!=='rental',net=p.tgtT==='net';
-  return '<div class="card" id="offer">'+hd('target','Maximum offer')+'<p class="sub" style="margin-top:4px">'+(flip?'Enter the profit you want, and this works back to the most you could pay.':'Enter the yield you want on total cost, and this works back to the most you could pay.')+'</p>'+
+  return '<div class="card side" id="offer">'+cardH('The most you could pay')+'<p class="sub">'+(flip?'Enter the profit you want, and this works back to the most you could pay.':'Enter the yield you want on total cost, and this works back to the most you could pay.')+'</p>'+
     (flip?'<label>Target profit, before tax</label><input id="o_tgt"'+MONEY
       :'<div class="seg" style="margin-top:10px"><button data-x="oyt" data-v="gross" class="'+(net?'':'on')+'">Gross yield</button><button data-x="oyt" data-v="net" class="'+(net?'on':'')+'">Net yield</button></div><label>Target '+(net?'net':'gross')+' yield %</label><input id="o_tgt"'+NUM)+
     '<p class="sub" id="o_out" style="margin-top:10px"></p></div>';

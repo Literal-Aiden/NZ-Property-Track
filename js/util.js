@@ -46,7 +46,7 @@ var ICONS={
   receipt:'<path d="M4 2v20l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5 2 1.5 2-1.5 2 1.5V2l-2 1.5L16 2l-2 1.5L12 2l-2 1.5L8 2 6 3.5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/>'};
 function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n]+'</svg>'}
-function hd(n,t){return '<span class="hd">'+ic(n)+'<b>'+t+'</b></span>'}
+function hd(n,t){return '<b class="hd">'+t+'</b>'}
 // A friendly empty section: icon, what's missing, why it's worth adding, and optionally the button to start.
 function empty(i,t,x,btn){return '<div class="empty">'+ic(i)+'<b>'+t+'</b><p class="sub">'+x+'</p>'+(btn||'')+'</div>'}
 // On a computer (mouse and hover) the wording says "computer" rather than "phone".

@@ -37,7 +37,7 @@ var TOOLS=[
     return flip?tres($$(d.prof),'estimated profit, before tax',[['Total cost incl. selling',$$(d.all)],['Return on costs',pct(d.roc),d.prof<0?'neg':''],['Holding ('+(v.months||0)+' months × '+$$(p.hold)+')',$$(d.hold)]],'Estimates only. Check current IRD guidance on tax for property bought to sell.')+save
       :tres(d.cost?(d.ann/d.cost*100).toFixed(1)+'%':'–','gross yield on total cost',[['Net yield on total cost',d.cost?(d.net/d.cost*100).toFixed(1)+'%':'–']].concat(d.fee?[['Management fee a year',$$(d.fee)]]:[],[['Total cost in',$$(d.cost)],['Equity after reno',$$(p.value-d.cost),p.value<d.cost?'neg':'pos']]),'Estimates only. Yield is on total cost in, not the asking price.')+save;
   }},
- {id:'mort',icon:'percent',name:'Mortgage repayments',desc:'Repayments for any loan, rate and how often you pay',
+ {id:'mort',icon:'percent',name:'Mortgage repayments',desc:'Repayments for any loan, rate, and how often you pay',
   from:function(p){var L=parts(p);return L.length&&{loan:p.loan,rate:p.rate,term:L[0].term||30,type:L[0].ltype||'pi'}},
   f:[{i:'loan',l:'Loan amount',k:'m'},{i:'rate',l:'Interest rate %',k:'n'},
      {i:'term',l:'Term in years',k:'n',d:'30'},{i:'freq',l:'Pay',k:'s',d:'12',o:[['12','Monthly'],['26','Fortnightly'],['52','Weekly']]},
@@ -132,7 +132,7 @@ var TOOLS=[
       v.dep?['Next purchase this could support',$$(next)]:null],
       'LVR limits for investors are set by banks and the Reserve Bank, and they change. Check current rules with your bank or broker. This doesn’t check whether your income can support more lending.');
   }},
- {id:'sell',icon:'dollar',name:'Selling costs',desc:'Agent commission, GST, marketing and legal',
+ {id:'sell',icon:'dollar',name:'Selling costs',desc:'Agent commission, GST, marketing, and legal',
   from:function(p){return p.value&&{price:p.value}},
   f:[{i:'price',l:'Sale price',k:'m',wide:1},
      {i:'ctype',l:'Commission',k:'s',d:'tier',o:[['tier','Tiered %'],['pct','Flat %'],['fee','Flat $ fee']],wide:1},
@@ -166,16 +166,15 @@ function tfield(f){
 // A top field: a switch of its options (o) above everything else, with a one-line hint for the chosen one (hint), so
 // the choice decides which fields show. Its value sits in a hidden input, read like any other field.
 function tswitch(f){return '<div class="seg tsw">'+f.o.map(function(o){return '<button data-qs="'+f.i+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'}).join('')+'</div><input type="hidden" id="q_'+f.i+'"><p class="sub tswh" id="h_'+f.i+'"></p>'}
-// The calculators by what they're for. On wide screens the Tools list shows these groups under headings, and an open
-// calculator has them down the left to switch between. On a phone the headings are hidden and the tiles keep TOOLS order
-// (CSS order), two to a row as before.
+// The calculators by what they're for: a card each on the Tools list, and headings down the left of an open calculator
+// on wide screens.
 var TGROUPS=[['Buying and selling',['deal','hold','sell']],['Rentals',['yield','even']],['Loans and equity',['mort','equity']]];
 function toolGroups(f){return TGROUPS.map(function(g){return f(g[0],g[1].map(toolById))}).join('')}
 function drawTools(){
   var t=toolCur&&toolById(toolCur);
   if(!t){
-    $('toolbody').innerHTML='<h1 class="ptitle">Tools</h1><p class="sub" style="margin-bottom:14px">Calculators for deals, loans and rentals</p><div class="tgrid">'+
-      toolGroups(function(name,ts){return '<div class="tgset" style="--n:'+ts.length+'"><p class="grp tgh">'+name+'</p>'+ts.map(function(t){return '<button class="tile" data-tool="'+t.id+'" style="order:'+TOOLS.indexOf(t)+'"><span class="tico">'+ic(t.icon)+'</span><b>'+t.name+'</b><span class="sub">'+t.desc+'</span></button>'}).join('')+'</div>'})+'</div>';
+    $('toolbody').innerHTML='<div class="hhead st"><h1>Tools</h1><p>Calculators for deals, loans, and rentals</p></div><div class="tgrid">'+
+      toolGroups(function(name,ts){return '<section class="card">'+cardH(name)+ts.map(function(t){return '<button class="trow" data-tool="'+t.id+'">'+ic(t.icon)+'<span><b>'+t.name+'</b><span class="sub">'+t.desc+'</span></span><i class="chev">›</i></button>'}).join('')+'</section>'})+'</div>';
     return;
   }
   var srcs=t.from?props.map(function(p,i){return t.from(p)?'<option value="'+i+'">'+esc(p.addr)+'</option>':''}).join(''):'';
@@ -199,7 +198,7 @@ function tcalc(){
     if(f.top)$('h_'+f.i).textContent=(f.hint||{})[v[f.i]]||'';
   });
   // Nothing to show yet: on a phone a line under the fields; on a wide screen the result card says what will go there.
-  $('q_out').innerHTML=t.calc(v)||'<div class="tempty"><span class="tico">'+ic(t.icon)+'</span><b>Your result shows here</b><p class="sub">Fill in the fields to see the result.</p></div>';
+  $('q_out').innerHTML=t.calc(v)||'<div class="tempty"><b>Your result shows here</b><p class="sub">Fill in the fields to see the result.</p></div>';
 }
 function tfill(vals){
   for(var k in vals){var e=$('q_'+k),x=vals[k];if(!e||x===undefined||x===null)continue;e.value=e.classList.contains('money')?(x?fmtMoney(Math.round(x*100)/100):''):x}
@@ -210,7 +209,7 @@ function dealToProp(){
   var v=tread(toolById('deal')),f=v.plan==='flip';
   editIdx=null;newType='potential';newIntent=v.plan;newLoan='pi';loanOpen=false;formAnim=true;form();formAnim=false;
   setv({f_price:v.price,f_reno:v.reno,f_legal:v.legal,f_rates:v.rates,f_ins:v.ins,f_oth:v.othm,f_months:v.months,f_value:f?v.value:v.value2,f_sell:f?v.sell:0,f_rent:f?0:v.rent,f_exp:f?0:v.exp,f_mgmt:f?0:v.pm});
-  holdCalc();go(2);
+  holdCalc();formFig();go(2);
 }
 $('toolbody').addEventListener('click',function(e){
   // A tile opens a calculator; the list beside an open one switches to another in its place.

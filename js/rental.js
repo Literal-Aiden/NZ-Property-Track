@@ -18,15 +18,14 @@ function rentExp(p,a,b){
 }
 function moneyCard(p){
   var M=p.money||[],ty=taxYearStart(),today=iso(new Date()),busy=moneyEdit!==null;
-  var h='<div class="card" id="money"><div class="row" style="cursor:default">'+hd('dollar','Money in and out')+''+(M.length&&!busy?'<button class="edit" data-x="mcsv">Export CSV</button>':'')+'</div>';
+  var h='<div class="card" id="money">'+cardH('Money in and out',M.length&&!busy?'<button class="edit" data-x="mcsv">Export CSV</button>':'');
   if(busy)return h+moneyForm(p)+'</div>';
   if(!M.length)return h+empty('dollar','No rent or bills logged yet','Record rent received and bills paid, with receipt photos, to see how the property is really doing and to make tax time easier.',
     '<div class="btns"><button class="go" data-x="madd" data-kind="in">Log rent</button><button class="go ghost" data-x="madd" data-kind="out">Add expense</button></div>')+'</div>';
   var inc=sum(M,function(x){return x.kind==='in'?mIn(x,ty,today):0}),out=sum(M,function(x){return x.kind==='out'?mIn(x,ty,today):0});
   var rentIn=sum(M,function(x){return x.kind==='in'&&x.cat==='Rent'?mIn(x,ty,today):0}),from=[ty,p.date||'',p.fromProject||''].sort().pop(),exp=rentExp(p,from,today),moved=(p.rents||[]).some(function(r){return r.d>from&&r.d<=today});
-  h+='<div class="grid">'+stat('Income this tax year',$$(inc))+stat('Expenses this tax year',$$(out))+stat('Net this tax year',$$(inc-out),inc-out<0?'neg':'pos')+
-    stat('Rent received, of '+$$(exp)+' expected',$$(rentIn),rentIn<exp-p.rent?'neg':'')+'</div>'+
-    '<p class="sub" style="margin-top:8px">Tax year from '+fmtD(ty)+', up to today. Expected rent is '+(moved?'the weekly rent at the time':$$(p.rent)+' a week')+' since '+fmtD(from)+'. Mortgage repayments are under Mortgage.</p>';
+  h=figCard('Since 1 April',[['Income',$$(inc)],['Expenses',out?'−'+$$(out):$$(0)],['Net',(inc<out?'−':'')+$$(Math.abs(inc-out)),inc<out?'t neg':'t pos'],['Rent received',$$(rentIn),rentIn<exp-p.rent?'neg':''],['Rent expected',$$(exp)]],
+    '<p class="sub fnote">This tax year, up to today. Expected rent is '+(moved?'the weekly rent at the time':$$(p.rent)+' a week')+' since '+fmtD(from)+'. Mortgage repayments are under Mortgage.</p>')+h;
   if(M.length){
     var order=M.map(function(x,j){return j}).sort(function(a,b){return (M[b].date||'').localeCompare(M[a].date||'')}),shown=moneyAll?order:order.slice(0,10);
     h+='<div class="items" style="margin-top:12px;border:0;padding:0">'+shown.map(function(j){
@@ -107,8 +106,8 @@ function setupCard(p){
     ['hh','thermo','Healthy Homes',hl?(hl<HH.length?(HH.length-hl)+' of '+HH.length+' standards ticked':'Tick the standards it meets'):'Done',!hl],
     ['rent','dollar','Rent received',(p.money||[]).some(function(m){return m.kind==='in'})?'Done':'Log the rent as it comes in',(p.money||[]).some(function(m){return m.kind==='in'})]];
   if(R.every(function(r){return r[4]}))return '';
-  return '<div class="card ty-rental setup"><div class="row" style="cursor:default"><b>Set up your rental</b><button class="edit" data-x="suhide">Hide</button></div>'+
-    '<p class="sub" style="margin:2px 0 10px">Add these now and the app can remind you before the lease ends, the bond needs lodging, or rent falls behind.</p>'+
+  return '<div class="card w3 ty-rental setup">'+cardH('Set up your rental','<button class="lk" data-x="suhide">Hide</button>')+
+    '<p class="sub" style="margin:0 0 10px">Add these now and the app can remind you before the lease ends, the bond needs lodging, or rent falls behind.</p>'+
     R.map(function(r){return '<button class="pq'+(r[4]?' sudone':'')+'" data-x="su" data-s="'+r[0]+'"><span class="ib">'+ic(r[4]?'check':r[1])+'</span><span><b>'+r[2]+'</b><span class="sub">'+r[3]+'</span></span><i class="chev">›</i></button>'}).join('')+'</div>';
 }
 // Rent box at the top of Tenancy, where people tend to look for the rent: the weekly rent, "Change rent" (a rise also
@@ -130,7 +129,7 @@ function dropRent(p){
 // The rent corrected in Edit details: the history's current entry follows it.
 function fixRent(p){var t=iso(new Date()),h=(p.rents||[]).filter(function(r){return !r.f&&r.d<=t}).sort(function(a,b){return a.d<b.d?-1:1});if(h.length)h[h.length-1].v=p.rent}
 function rentCard(p){
-  var t=p.ten||{},n=rentNext(p),h='<div class="card" id="rentc">'+hd('dollar','Rent');
+  var t=p.ten||{},n=rentNext(p),h='<div class="card side" id="rentc">'+cardH('Rent');
   if(rentChg)return h+'<div class="grid" style="margin-top:0"><div><label>New weekly rent</label><input id="r2_amt" required value="'+(p.rent?fmtMoney(p.rent):'')+'"'+MONEY+'</div>'+
     '<div><label>From</label><input id="r2_date" type="date" required value="'+iso(new Date())+'"></div></div>'+
     // Only shown when the new rent is higher (rentNote): a drop never changes the increase date.
@@ -168,7 +167,7 @@ function saveRent(p){
 }
 function tenCard(p){
   var t=p.ten||{},today=iso(new Date());
-  var h=rentCard(p)+'<div class="card" id="ten"><div class="row" style="cursor:default">'+hd('users','Tenancy')+''+(tenEdit||!p.ten?'':'<button class="edit" data-x="tenedit">Edit</button>')+'</div>';
+  var h=rentCard(p)+'<div class="card" id="ten">'+cardH('Tenancy',tenEdit||!p.ten?'':'<button class="edit" data-x="tenedit">Edit</button>');
   if(tenEdit)h+='<label>Tenant name(s) (optional)</label><input id="t_who">'+
     '<div class="grid" style="margin-top:0"><div><label>Lease start (optional)</label><input id="t_ls" type="date"></div><div><label>Fixed term ends (optional)</label><input id="t_le" type="date"></div></div>'+
     '<p class="sub" style="margin-top:4px">Leave the end blank for a periodic tenancy.</p>'+
@@ -178,13 +177,13 @@ function tenCard(p){
   else if(!p.ten)h+=empty('users','No tenancy details yet','Add the lease dates and bond to get reminders before the lease ends or the bond needs lodging.','<button class="go" data-x="tenedit">Add tenancy details</button>');
   else{
     var left=t.le?dd(today,t.le):null,next=t.ri?addMonths(t.ri,12):null;
-    h+='<div class="grid">'+stat('Tenant',t.who?esc(t.who):'–')+stat(t.le?(left<0?'Fixed term ended':'Fixed term ends in '+left+' days'):'Tenancy',t.le?fmtD(t.le):'Periodic',left!==null&&left<=60?'neg':'')+
-      stat('Bond',t.bond?$$(t.bond)+(t.lodged?' lodged':' not lodged'):'–',t.bond&&!t.lodged?'neg':'')+stat('Next rent increase from',next?fmtD(next):'–')+'</div>'+
+    h+=figs([['Tenant',t.who?esc(t.who):'Not entered'],t.ls?['Lease started',fmtD(t.ls)]:null,[t.le?(left<0?'Fixed term ended':'Fixed term ends, in '+left+' day'+(left===1?'':'s')):'Type',t.le?fmtD(t.le):'Periodic',left!==null&&left<=60?'neg':''],
+      ['Bond',t.bond?$$(t.bond)+(t.lodged?', lodged':', not lodged'):'Not entered',t.bond&&!t.lodged?'neg':''],['Next rent increase from',next?fmtD(next):'Not known yet']])+
       (next?'<p class="sub" style="margin-top:8px">Based on rent increases being allowed once every 12 months. Check the current rules at tenancy.govt.nz.</p>':'');
   }
   h+='</div>';
   var hh=p.hh||{},left2=hhLeft(p),docs=p.hhDocs||[];
-  h+='<div class="card" id="hhcard"><div class="row" style="cursor:default">'+'<span class="hdq">'+hd('thermo','Healthy Homes standards')+'<a class="qmark" href="'+HH_URL+'" target="_blank" rel="noopener" aria-label="What the Healthy Homes standards need (tenancy.govt.nz)">?</a></span>'+'<span class="sub'+(left2?' neg':'')+'">'+(HH.length-left2)+' of '+HH.length+' done</span></div>'+
+  h+='<div class="card" id="hhcard"><div class="ch">'+'<span class="hdq"><h2>Healthy Homes</h2><a class="qmark" href="'+HH_URL+'" target="_blank" rel="noopener" aria-label="What the Healthy Homes standards need (tenancy.govt.nz)">?</a></span>'+'<span class="sub'+(left2?' neg':'')+'">'+(HH.length-left2)+' of '+HH.length+' done</span></div>'+
     '<p class="sub" style="margin-top:4px">Tick each standard once the property meets it. Check the current requirements and deadlines at tenancy.govt.nz.</p>'+
     (left2?'<button class="edit" data-x="hhall" style="margin-top:10px">'+(left2===HH.length?'Mark all '+HH.length+' as done':left2===1?'Mark the last one as done':'Mark the other '+left2+' as done')+'</button>':'')+
     HH.map(function(s){var d=hh[s[0]];return '<div class="task'+(d?' ok':'')+'"><input type="checkbox" data-x="hh" data-k="'+s[0]+'"'+(d?' checked':'')+' aria-label="'+s[1]+'"><div><b>'+s[1]+'</b><p class="sub">'+(d?'Done '+fmtD(d):'Not done yet')+'</p></div></div>'}).join('')+

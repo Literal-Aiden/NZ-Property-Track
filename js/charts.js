@@ -109,15 +109,15 @@ document.addEventListener('scroll',function(){if(document.querySelector('.ltip:n
 
 // A property's Overview card: its value since it was bought (or first valued), and the loan, so the gap is the equity.
 function histCard(p){
-  var v=valPts(p),h='<div class="card ty-'+p.type+'">'+hd('trend','Value over time');
-  if(v.length<2)return h+'<p class="sub" style="margin-top:4px">Each time you update the estimated value, it’s added here, so you can see how the value and equity have grown'+(p.date&&p.price?' since you bought':'')+'.</p></div>';
+  var v=valPts(p),h='<section class="card w2">'+cardH(p.loan||(p.loans&&p.loans.length)?'Value and loan':'Value','<button class="lk" data-x="valedit">Update value</button>');
+  if(v.length<2)return h+'<p class="sub" style="margin-top:4px">Each time you update the estimated value, it’s added here, so you can see how the value and equity have grown'+(p.date&&p.price?' since you bought':'')+'.</p></section>';
   var ds={};v.concat(p.loans||[]).forEach(function(x){if(x.d>=v[0].d)ds[x.d]=1});ds[iso(new Date())]=1;if(hasPI(p))monthly(v[0].d).forEach(function(d){ds[d]=1});
   var xs=Object.keys(ds).sort(),bought=p.date&&p.price&&v[0].d===p.date,ch=v[v.length-1].v-v[0].v;
-  var s=[{name:'Value',col:'var(--ty)',v:xs.map(function(d){return at(v,d)})}];
-  if(p.loan||(p.loans&&p.loans.length))s.push({name:'Loan',col:'var(--mute)',slope:1,v:xs.map(function(d){return loanAt(p,d)})});
-  return h+'<p class="sub" style="margin-top:4px">'+(bought?'Since you bought':'Since '+fmtD(v[0].d))+': '+signed(ch)+' ('+(ch<0?'−':'+')+Math.abs(ch/v[0].v*100).toFixed(1)+'%)'+
-    (s.length>1?' · the gap is your equity'+(hasPI(p)?'. The loan falls with P&amp;I repayments (an estimate)':''):'')+'</p>'+
-    lchart(xs,s,s.length>1?function(i){return '<span class="pos">Equity '+$$(s[0].v[i]-s[1].v[i])+'</span>'}:null)+'</div>';
+  var s=[{name:'Value',col:'var(--in)',v:xs.map(function(d){return at(v,d)})}];
+  if(p.loan||(p.loans&&p.loans.length))s.push({name:'Loan',col:'var(--out)',slope:1,v:xs.map(function(d){return loanAt(p,d)})});
+  return h+'<p class="sub">'+(bought?'Since you bought':'Since '+fmtD(v[0].d))+': '+signed(ch)+' ('+(ch<0?'−':'+')+Math.abs(ch/v[0].v*100).toFixed(1)+'%)'+
+    (s.length>1?' · the gap is your equity'+(hasPI(p)?'. The loan falls with P&amp;I repayments (an estimate)':''):'')+'.'+(p.valueAt?' Value last updated '+fmtD(p.valueAt)+'.':'')+'</p>'+
+    lchart(xs,s,s.length>1?function(i){return '<span class="pos">Equity '+$$(s[0].v[i]-s[1].v[i])+'</span>'}:null)+'</section>';
 }
 // Home: the owned properties' total value and equity over time. Each counts from when it was bought (or first
 // valued); properties without a value are left out, as on the portfolio card.
@@ -129,7 +129,7 @@ function portHist(){
   var xs=Object.keys(ds).sort();if(xs.length<2)return '';
   var val=[],eq=[],lend=[];
   xs.forEach(function(d){var a=0,l=0;own.forEach(function(o){if(o.from<=d){a+=at(o.v,d);l+=loanAt(o.p,d)}});val.push(a);lend.push(l);eq.push(a-l)});
-  return '<h2 class="hh2">Portfolio over time</h2><div class="card">'+
-    lchart(xs,[{name:'Value',col:'var(--mute)',v:val},{name:'Equity',col:'var(--good)',v:eq}],function(i){return '<span>Lending '+$$(lend[i])+'</span>'})+
-    '<p class="sub" style="margin-top:8px">From each purchase and every value you’ve entered. Equity uses the loan balances as you’ve entered them, so it’s an estimate.</p></div>';
+  return '<section class="card w3">'+cardH('Portfolio over time')+
+    lchart(xs,[{name:'Value',col:'var(--mute)',v:val},{name:'Equity',col:'var(--in)',v:eq}],function(i){return '<span>Lending '+$$(lend[i])+'</span>'})+
+    '<p class="sub" style="margin-top:8px">From each purchase and every value you’ve entered. Equity uses the loan balances as you’ve entered them, so it’s an estimate.</p></section>';
 }

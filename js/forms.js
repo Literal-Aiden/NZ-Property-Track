@@ -98,8 +98,8 @@ function fill(p){
   var m={f_addr:p.addr,f_sub:p.sub,f_price:p.price,f_date:p.date,f_legal:p.type!=='rental'?(p.legal||0)+(p.extra||0):p.legal,f_extra:p.extra,f_value:p.value,f_budget:p.budget,f_spent:p.spent,f_rent:p.rent,f_exp:p.exp,f_mgmt:p.mgmt,f_reno:p.reno,f_rates:p.rates,f_ins:p.ins,f_power:p.power,f_oth:p.oth!==undefined?p.oth:p.hold,f_beds:p.beds,f_land:p.land,f_months:p.months,f_sell:p.sell,f_loan:p.loan,f_rate:p.rate,f_refix:p.refix,f_fixstart:p.fixStart,f_term:p.term};
   for(var k in m){var e=$(k);if(e&&m[k]!==undefined&&m[k]!==null&&m[k]!==0)e.value=e.classList.contains('money')?fmtMoney(m[k]):m[k]}
 }
-// The three types of property, picked in the + menu (or switched at the top of the Add a property form): [type, icon, name].
-var NEWT=[['rental','key','Rental'],['project','tool','Reno project'],['potential','search','Potential buy']];
+// The three types of property, picked in the + menu (or switched at the top of the Add a property form): [type, name].
+var NEWT=[['rental','Rental'],['project','Reno project'],['potential','Potential buy']];
 var formAnim=false,newRent='existing';
 // Opens Add a property with the form for that type (from the + menu, or a "add one first" button).
 function newProp(t){
@@ -107,8 +107,8 @@ function newProp(t){
   var f=$('f_addr');if(f&&matchMedia('(pointer:fine)').matches)f.focus();
 }
 var OPT=' <i class="opt">optional</i>';
-function fsec(n,t){return '<p class="fsec">'+ic(n)+t+'</p>'}
-var ADDBAR='<div class="pagebar"><button class="pback" data-back aria-label="Back">'+ic('back')+'</button><b>Add a property</b></div>';
+function fsec(t){return '<p class="fsec">'+t+'</p>'}
+var ADDBAR='<div class="hhead pp"><div class="pnav"><button class="bk" data-back>'+ic('back')+'Cancel</button></div><h1>Add a property</h1></div>';
 function form(){
   clearTimeout(acT);acList=[];acSel=-1;
   if(editIdx===null&&!newType){$('sheet').hidden=true;$('sheetbody').innerHTML='';$('p2').innerHTML=ADDBAR;return}
@@ -118,20 +118,20 @@ function form(){
   // price and date. Rentals added before this choice existed keep all the fields, optional.
   var rt=newType==='rental',held=rt&&(ed?!!props[editIdx].held:newRent==='existing'),rnew=rt&&!ed&&!held;
   var RQ=' required';
-  var h='<div class="card'+(formAnim?' enter':'')+'">'+(editIdx===null?'<b>What are you adding?</b><div class="seg segt">'+NEWT.map(function(t){return '<button data-t="'+t[0]+'" class="'+(t[0]===newType?'on':'')+'">'+t[2]+'</button>'}).join('')+'</div>':'<b>'+(editSec==='loan'?'Edit mortgage':'Edit property details')+'</b>')+'<p class="sub" style="margin-top:4px">Fields marked optional can be left blank.</p>'+
-   (pt?'<label>Plan</label><div class="seg"><button data-n="flip" class="'+(flip?'on':'')+'">Reno to sell</button><button data-n="rental" class="'+(flip?'':'on')+'">Buy to rent</button></div>':'')+
-   (rt&&!ed?'<label>Rental</label><div class="seg"><button data-rk="existing" class="'+(held?'on':'')+'">Existing rental</button><button data-rk="new" class="'+(held?'':'on')+'">New rental</button></div>'+
-     '<p class="sub" style="margin-top:4px">'+(held?'One you’ve owned a while: just its value now, no purchase details needed.':'One you’ve just bought: with the purchase price and costs.')+'</p>':'')+
+  var h='<div class="fcols"><div class="card fmain'+(formAnim?' enter':'')+'">'+(ed?'<b class="ftitle">'+(editSec==='loan'?'Edit mortgage':'Edit details')+'</b>':'<div class="seg" role="group" aria-label="What are you adding?">'+NEWT.map(function(t){return '<button data-t="'+t[0]+'" class="'+(t[0]===newType?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>')+
+   (pt?'<div class="seg" role="group" aria-label="Plan" style="margin-top:12px"><button data-n="flip" class="'+(flip?'on':'')+'">Reno to sell</button><button data-n="rental" class="'+(flip?'':'on')+'">Buy to rent</button></div>':'')+
+   (rt&&!ed?'<div class="seg" role="group" aria-label="Rental" style="margin-top:12px"><button data-rk="existing" class="'+(held?'on':'')+'">Already own it</button><button data-rk="new" class="'+(held?'':'on')+'">Just bought it</button></div>'+
+     '<p class="sub" style="margin-top:4px">'+(held?'Just its value now, no purchase details needed.':'With the purchase price and costs.')+'</p>':'')+
    (sd?'<label>Address</label><div class="ac"><input id="f_addr" class="acin" data-sub="f_sub" data-next="'+(held?'f_value':'f_price')+'" placeholder="Start typing, e.g. 12 Queen Street" autocomplete="off" required><div class="sugg" role="listbox" hidden></div></div>'+
    '<label>Suburb / city</label><input id="f_sub" required>':'')+
    // Legal fees and other purchase costs are one figure (stored in legal) for projects and potential buys; rentals keep Healthy Homes costs separate.
    // Potential buys: grouped into short sections with paired fields so the form stays compact on a phone.
    (sd&&pt?'<div class="fgrid"><div><label>Bedrooms'+OPT+'</label><input id="f_beds"'+NUM+'</div><div><label>Land m²'+OPT+'</label><input id="f_land"'+NUM+'</div></div>'+
-   fsec('dollar','Purchase')+
+   fsec('Purchase')+
    '<div class="fgrid"><div><label>Asking / offer price</label><input id="f_price"'+RQ+N+'</div><div><label>Reno estimate</label><input id="f_reno"'+RQ+N+'</div></div>'+
    '<label>Legal &amp; other purchase costs'+OPT+'</label><input id="f_legal" placeholder="Lawyer, LIM, builder’s report, valuation"'+N+
    // Holding costs are worked out per month from the yearly bills, the loan repayment and any other monthly costs.
-   fsec('clock','Holding costs')+
+   fsec('Holding costs')+
    '<div class="fgrid"><div><label>Rates per year</label><input id="f_rates"'+RQ+N+'</div><div><label>Insurance per year</label><input id="f_ins"'+RQ+N+'</div></div>'+
    '<p class="sub rlink" id="ratelink"></p><div class="fgrid">'+
    '<div><label>Power / month'+OPT+'</label><input id="f_power"'+N+'</div><div><label>Other / month'+OPT+'</label><input id="f_oth" placeholder="e.g. water'+(flip?'':', lawns')+'"'+N+'</div></div>'+
@@ -140,28 +140,30 @@ function form(){
    '<label>Loan type</label><div class="seg" id="lt"><button data-l="pi" class="'+(newLoan==='pi'?'on':'')+'" aria-label="Principal and interest" title="Principal and interest">P&amp;I</button><button data-l="io" class="'+(newLoan==='io'?'on':'')+'">Interest-only</button></div>'+
    '<label>Term in years'+OPT+'</label><input id="f_term" placeholder="30"'+NUM+'</details>'+
    '<p class="sub" id="holdout" style="margin-top:10px;color:var(--ink);font-weight:600"></p><p class="sub" id="loanout" style="margin-top:4px"></p>'+
-   fsec(flip?'trend':'key',flip?'Selling':'Renting')+
+   fsec(flip?'Selling':'Renting')+
    (flip?'<div class="fgrid"><div><label>Sale price after reno</label><input id="f_value"'+RQ+N+'</div><div><label>Selling costs'+OPT+'</label><input id="f_sell" placeholder="Agent fees etc."'+N+'</div><div><label>Months until sold</label><input id="f_months"'+RQ+NUM+'</div></div>'
      :'<div class="fgrid"><div><label>Value after reno</label><input id="f_value"'+RQ+N+'</div><div><label>Weekly rent</label><input id="f_rent"'+RQ+N+'</div><div><label>Annual expenses</label><input id="f_exp"'+RQ+N+'</div><div><label>Months until tenanted</label><input id="f_months"'+RQ+NUM+'</div><div><label>Management fee %'+OPT+'</label><input id="f_mgmt" placeholder="Blank if none"'+NUM+'</div></div>')+
    (editIdx===null&&SHOW_COMPS?'<p class="sub" style="margin-top:10px">You can add comparable sales once it’s saved.</p>':''):'')+
    // Rentals may have been owned for decades, so their purchase details are optional (then the value is needed instead).
-   (sd&&!pt?(held?'<label>Estimated value now (NZD)</label><input id="f_value"'+RQ+N+
-     '<label>Purchase date (optional)</label><input id="f_date" type="date"><p class="sub" style="margin-top:4px">Roughly when you bought it, for how long you’ve owned it and the value chart.</p>'
-   :'<label>Purchase price (NZD)'+(pr||rnew?'':' (optional)')+'</label><input id="f_price"'+(pr||rnew?RQ:'')+N+
-   '<label>Purchase date'+(pr||rnew?'':' (optional)')+'</label><input id="f_date" type="date"'+(pr||rnew?' required':'')+'>'+
-   (pr||rnew?'':'<p class="sub" style="margin-top:4px">Leave these blank if you don’t have them to hand, and add the current loan balance or estimated value below.</p>')+
-   (pr?'<label>Legal fees and other purchase costs (optional)</label><input id="f_legal"'+N+'<p class="sub" style="margin-top:4px">Lawyer’s fees plus things like the builder’s report, LIM and valuation.</p>'
-      :'<label>Legal fees (optional)</label><input id="f_legal"'+N+'<label>Healthy Homes / quick reno costs (optional)</label><input id="f_extra"'+N)+
-   '<label>Estimated value now (optional)</label><input id="f_value" placeholder="Leave blank to use the purchase price"'+N)+
-   (pr?'<label>Renovation budget (NZD)</label><input id="f_budget"'+RQ+N+(editIdx!==null&&(props[editIdx].items||[]).length?'<p class="sub" style="margin-top:8px">Spent so far is added up from your itemised reno costs.</p>':'<label>Spent so far (optional)</label><input id="f_spent"'+N)
-      :'<label>Weekly rent (NZD)</label><input id="f_rent"'+RQ+N+'<label>Annual expenses (NZD)</label><input id="f_exp" placeholder="Rates, insurance, maintenance etc."'+RQ+N+'<p class="sub rlink" id="ratelink"></p>'+
-       '<label>Management fee % of rent (optional)</label><input id="f_mgmt" placeholder="Leave blank if you manage it yourself"'+NUM+
-       '<p class="sub" style="margin-top:4px">What your property manager charges in total, including any GST. Leave it out of annual expenses.</p>')+'':'')+
+   (sd&&!pt?(held?'<div class="fgrid"><div><label>Estimated value now</label><input id="f_value"'+RQ+N+'</div><div><label>Purchase date'+OPT+'</label><input id="f_date" type="date"></div></div>'+
+     '<p class="sub" style="margin-top:4px">A rough purchase date is fine. It’s for how long you’ve owned it and the value chart.</p>'
+   :'<div class="fgrid"><div><label>Purchase price'+(pr||rnew?'':OPT)+'</label><input id="f_price"'+(pr||rnew?RQ:'')+N+'</div>'+
+   '<div><label>Purchase date'+(pr||rnew?'':OPT)+'</label><input id="f_date" type="date"'+(pr||rnew?' required':'')+'></div></div>'+
+   (pr||rnew?'':'<p class="sub" style="margin-top:4px">Leave these blank if you don’t have them to hand, and add the estimated value below.</p>')+
+   (pr?'<div class="fgrid"><div><label>Legal and other costs'+OPT+'</label><input id="f_legal"'+N+'</div>'
+      :'<div class="fgrid"><div><label>Legal fees'+OPT+'</label><input id="f_legal"'+N+'</div><div><label>Healthy Homes and quick reno'+OPT+'</label><input id="f_extra"'+N+'</div>')+
+   '<div><label>Estimated value now'+OPT+'</label><input id="f_value"'+N+'</div></div>'+
+   '<p class="sub" style="margin-top:4px">'+(pr?'Other costs are things like the builder’s report, LIM, and valuation. ':'')+'With no value, the purchase price is used.</p>')+
+   (pr?'<div class="fgrid"><div><label>Reno budget</label><input id="f_budget"'+RQ+N+'</div>'+(ed&&(props[editIdx].items||[]).length?'</div><p class="sub" style="margin-top:4px">Spent so far is added up from your itemised reno costs.</p>':'<div><label>Spent so far'+OPT+'</label><input id="f_spent"'+N+'</div></div>')
+      :'<div class="fgrid"><div><label>Weekly rent</label><input id="f_rent"'+RQ+N+'</div><div><label>Annual expenses</label><input id="f_exp" placeholder="Rates, insurance"'+RQ+N+'</div></div><p class="sub rlink" id="ratelink"></p>'+
+       '<div class="fgrid"><div><label>Management fee %'+OPT+'</label><input id="f_mgmt" placeholder="Blank if none"'+NUM+'</div></div>'+
+       '<p class="sub" style="margin-top:4px">What your property manager charges in total, including any GST. Leave it out of annual expenses.</p>'):'')+
    // When adding, the optional mortgage sits in a collapsed section so the form stays short.
    (sl?(editIdx===null?'<details class="more" id="loanmore"'+(loanOpen||lpN>1?' open':'')+'><summary>Mortgage details (if there’s a loan)</summary>'+lpForm()+'</details>':lpForm()):'')+
-   '<p class="sub neg formerr" style="margin-top:12px" role="alert"></p>'+
-   '<div class="btns fbar"><button class="go" id="add">'+(editIdx===null?'Add property':'Save changes')+'</button>'+(editIdx===null?'':'<button class="go ghost" id="cancel">Cancel</button>')+'</div>'+
-   (ed&&sd?'<button class="edit del" id="delprop" style="margin-top:16px">Delete this property</button>':'')+'</div>';
+   (ed&&sd?'<button class="edit del" id="delprop" style="margin-top:20px">Delete this property</button>':'')+'</div>'+
+   // What it works out to (formFig()): a card beside the form on a computer, a line in the Save bar on a phone.
+   '<aside class="card fres"><h2>Works out to</h2><div id="fres"></div><p class="sub neg formerr" role="alert"></p>'+
+   '<div class="btns fbar"><p class="fsum" id="fsum" hidden></p>'+(ed?'<button class="go ghost" id="cancel">Cancel</button>':'')+'<button class="go" id="add">'+(ed?'Save':'Add property')+'</button></div></aside></div>';
   // Adding happens in the Add new pane; editing slides up over the current property so you stay where you are.
   $('sheet').hidden=!ed;
   if(ed){$('p2').innerHTML='';$('sheetbody').innerHTML=h;$('sheetbody').scrollTop=0}else{$('sheetbody').innerHTML='';$('p2').innerHTML=ADDBAR+h}
@@ -178,6 +180,41 @@ function form(){
     termSet(0,L[0]||{});fixAll();
   }
   if(wide())pairUp((ed?$('sheetbody'):$('p2')).querySelector('.card'));
+  formFig();
+}
+// What the figures typed so far work out to, updated on every keystroke. It builds the property as saving would
+// (readForm()), so the figures match what its page then shows. Anything that needs a figure not entered yet shows as "–".
+function formFig(){
+  var o=$('fres');if(!o)return;
+  var was=editIdx!==null?props[editIdx]:null,p,R,S=[],pc=function(a,b){return b?(a/b*100).toFixed(1)+'%':'–'};
+  if(was&&editSec==='loan'){p=Object.assign({},was);setLoan(p,readParts())}
+  else{p=readForm();if(was){p=Object.assign({},was,p);if(!$('f_spent'))p.spent=was.spent}}
+  if(p.type==='potential'){
+    var d=deal(p),ok=p.price&&p.value;
+    if(p.intent==='flip'){
+      R=[['Total costs',p.price?$$(d.all):'–'],['Est. profit, before tax',ok?$$(d.prof):'–','t'+(ok&&d.prof<0?' neg':'')],['Return on costs',ok?pct(d.roc):'–']];
+      if(ok)S=[$$(d.prof)+' est. profit',pct(d.roc)+' return on costs, before tax'];
+    }else{
+      R=[['Total cost in',p.price?$$(d.cost):'–'],['Gross yield',p.price&&p.rent?pc(d.ann,d.cost):'–','t'],['Net yield',p.price&&p.rent?pc(d.net,d.cost):'–'],['Equity after reno',ok?$$(p.value-d.cost):'–',ok&&p.value<d.cost?'neg':'']];
+      if(p.price&&p.rent)S=[pc(d.ann,d.cost)+' gross yield',pc(d.net,d.cost)+' net yield'];
+    }
+  }else{
+    var v=p.value||0,l=p.loan||0,t=$('l_ty0');
+    // Repayments need every part's rate, and an existing rental's remaining term.
+    var need=!l?'':parts(p).some(function(x){return !x.rate})?'Add the rate':t&&isHeld()&&!num('l_ty0')&&!num('l_tm0')?'Add the term':'';
+    R=[['Equity',v?$$(v-l):'–','t'+(v&&v<l?' neg':'')],['LVR',!l?'No loan':v?Math.round(l/v*100)+'%':'–']];
+    if(v)S.push($$(v-l)+' equity');if(v&&l)S.push(Math.round(l/v*100)+'% LVR');
+    if(l)R.push(['Repayments a month, est.',need||$$(loanPay(p))]);
+    if(p.type==='rental'){
+      var c=cashFlow(p),cf=p.rent&&!need;R.push(['Cash flow a month, est.',cf?sgn(c):'–',cf&&c<0?'neg':'']);if(cf)S.push(sgn(c)+' a month');
+    }else{
+      var tc=p.price?p.price+(p.legal||0)+(p.extra||0)+Math.max(p.budget||0,p.spent||0):0;
+      R.push(['Total cost with reno',tc?$$(tc):'–']);if(tc)S.push($$(tc)+' total cost');
+    }
+  }
+  o.innerHTML=figs(R)+'<p class="sub">Updates as you fill it in. '+(p.type==='potential'&&p.intent==='flip'&&!p.sell&&p.price?'Selling costs aren’t added yet. ':'')+'Estimates only.</p>';
+  $('fsum').hidden=!S.length;
+  $('fsum').innerHTML=S.length?'<b>'+S[0]+'</b>'+(S.length>1?'<span>'+S.slice(1).join(', ')+'</span>':''):'';
 }
 // Required fields are checked on save, in the given form (default: the property form that's open).
 // A loan amount also needs an interest rate. The message goes in the form's .formerr element.
@@ -233,22 +270,27 @@ function saveLoan(){
   keepLoan(props[editIdx]);setLoan(props[editIdx],readParts());noteLoan(props[editIdx]);
   isSample=false;cur=editIdx;editIdx=null;lpReset();newType=null;render();go(1,true);ovClose('sheet');
 }
-function addProp(){
-  if(missing())return;
-  if(editIdx!==null&&editSec==='loan')return saveLoan();
-  var wasEdit=editIdx!==null;
+// The property as the form has it now.
+function readForm(){
   var a=$('f_addr').value.trim();
   var p={type:newType,addr:a,sub:$('f_sub').value.trim(),price:num('f_price'),value:num('f_value')||(newType==='potential'?0:num('f_price')),date:($('f_date')||{}).value||'',legal:num('f_legal'),extra:num('f_extra')};
   if(newType==='potential'){delete p.date;p.intent=newIntent;p.beds=num('f_beds');p.land=num('f_land');p.reno=num('f_reno');p.rates=num('f_rates');p.ins=num('f_ins');p.power=num('f_power');p.oth=num('f_oth');p.loan=num('f_loan');p.rate=p.loan?num('f_rate'):0;p.ltype=newLoan;p.term=num('f_term')||30;p.hold=holdOf(p);p.months=num('f_months');if(newIntent==='flip')p.sell=num('f_sell');else{p.rent=num('f_rent');p.exp=num('f_exp');p.mgmt=num('f_mgmt')}}
   else if(newType==='project'){p.budget=num('f_budget');p.spent=num('f_spent')}
-  else{p.rent=num('f_rent');p.exp=num('f_exp');p.mgmt=num('f_mgmt');if(!wasEdit){p.setup=1;if(newRent==='existing')p.held=1}}
+  else{p.rent=num('f_rent');p.exp=num('f_exp');p.mgmt=num('f_mgmt');if(editIdx===null){p.setup=1;if(newRent==='existing')p.held=1}}
   if(newType!=='potential')setLoan(p,readParts());
+  return p;
+}
+function addProp(){
+  if(missing())return;
+  if(editIdx!==null&&editSec==='loan')return saveLoan();
+  var wasEdit=editIdx!==null;
+  var p=readForm();
   isSample=false;newLoan='pi';lpReset();loanOpen=false;newType=null;if(editIdx!==null){var o=props[editIdx];['id','loan','rate','refix','fixTerm','fixStart','ltype','term','parts','comps','items','cats','start','target','target0','hold','tasks','done','plan','beds','land','spent','money','ten','hh','hhDocs','hhDate','pics','photo','vals','valueAt','rates','ins','power','oth','rents','loans','tgt','tgtT','fromProject','held','setup'].forEach(function(k){if(o[k]!==undefined&&p[k]===undefined)p[k]=o[k]});if(p.value!==o.value)noteVal(p);if(p.type==='rental'&&p.rent!==o.rent)fixRent(p);syncSpent(p);props[editIdx]=p;cur=editIdx;editIdx=null}else{if(num('f_value'))noteVal(p);if(p.loan)noteLoan(p);props.push(p);cur=props.length-1;resetCur()}render();go(1,true);if(wasEdit)ovClose('sheet');
 }
 // Re-render the form without losing what's been typed (e.g. when switching type or plan).
 function keepForm(){var v={},lm=$('loanmore'),cty=$('f_sub')&&$('f_sub').dataset.county;loanOpen=!!(lm&&lm.open);(editIdx===null?$('p2'):$('sheetbody')).querySelectorAll('input[id],select[id]').forEach(function(e){if(e.value)v[e.id]=e.value});form();for(var k in v){var e=$(k);if(e)e.value=v[k]}
   // An existing rental's switch starts on Fixed: carried to the term list, it stays only if a fixed-until date was entered.
-  for(var i=0;i<lpN;i++){var s=$('l_fix'+i);if(s&&!s.hidden&&s.value==='custom'&&!$('l_rf'+i).value)s.value=''}if(cty&&$('f_sub'))$('f_sub').dataset.county=cty;holdCalc();fixAll();syncFs();rateLink()}
+  for(var i=0;i<lpN;i++){var s=$('l_fix'+i);if(s&&!s.hidden&&s.value==='custom'&&!$('l_rf'+i).value)s.value=''}if(cty&&$('f_sub'))$('f_sub').dataset.county=cty;holdCalc();fixAll();syncFs();rateLink();formFig()}
 // Rates lookup: a link to the property's council rates search, under the rates (potential buys) or annual expenses
 // (rentals) field. The council comes from the picked address suggestion (data-county on the suburb field) or the suburb / city.
 function rateLink(){
@@ -264,7 +306,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('sheet')
 ['p2','sheetbody'].forEach(function(id){
 $(id).addEventListener('change',function(e){var m=/^l_(fix|om|fs|rf)(\d+)$/.exec(e.target.id);if(m)fixPreview(+m[2]);if(e.target.id==='f_date')syncFs();
   // Years entered with no months: months becomes 0 on leaving the field, so it's clear nothing's missing.
-  if(e.target.id==='l_ty0'&&num('l_ty0')&&!$('l_tm0').value)$('l_tm0').value='0'});
+  if(e.target.id==='l_ty0'&&num('l_ty0')&&!$('l_tm0').value)$('l_tm0').value='0';
+  formFig()});
 $(id).addEventListener('input',function(e){
   if(e.target.classList.contains('bad'))unbad(e.target);
   // A rental needs a purchase price only when there's no loan balance or value, so typing either clears it.
@@ -275,15 +318,16 @@ $(id).addEventListener('input',function(e){
   var lt=/^l_(ty|tm|te)(\d+)$/.exec(e.target.id);
   if(lt){termFrom(+lt[2],lt[1]);var ty=$('l_ty'+lt[2]);if(ty.classList.contains('bad')&&(num(ty.id)||num('l_tm'+lt[2])))unbad(ty)}
   if(e.target.id==='f_sub'||e.target.id==='f_addr'){if(e.target.id==='f_sub'&&e.isTrusted)delete e.target.dataset.county;rateLink()}
+  formFig();
 });
 $(id).addEventListener('click',function(e){
   var l=e.target.closest('[data-l]');
-  if(l){var sg=l.parentNode;if(sg.dataset.p)lpT[+sg.dataset.p]=l.dataset.l;else newLoan=l.dataset.l;sg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===l)});holdCalc();return}
+  if(l){var sg=l.parentNode;if(sg.dataset.p)lpT[+sg.dataset.p]=l.dataset.l;else newLoan=l.dataset.l;sg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===l)});holdCalc();formFig();return}
   var fx=e.target.closest('[data-fx]');
   if(fx){var k=fx.parentNode.dataset.fp;$('l_fix'+k).value=fx.dataset.fx;fixPreview(+k);return}
   // Split the loan / add or remove a loan part, keeping what's been typed in the others.
   var lp=e.target.closest('[data-lp]');
-  if(lp){var d=lpRead();if(lp.dataset.lp==='add'){lpN++;lpT.push('pi');keepForm();var f=$('l_amt'+(lpN-1));if(f)f.focus()}else{var k=+lp.dataset.lp;d.splice(k,1);lpT.splice(k,1);lpN--;keepForm();lpWrite(d)}return}
+  if(lp){var d=lpRead();if(lp.dataset.lp==='add'){lpN++;lpT.push('pi');keepForm();var f=$('l_amt'+(lpN-1));if(f)f.focus()}else{var k=+lp.dataset.lp;d.splice(k,1);lpT.splice(k,1);lpN--;keepForm();lpWrite(d);formFig()}return}
   var b=e.target.closest('[data-t]');
   if(b){if(b.dataset.t!==newType){newType=b.dataset.t;keepForm()}return}
   var n=e.target.closest('[data-n]');
